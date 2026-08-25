@@ -120,22 +120,23 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
     <div style={{ marginBottom: "4px" }}>
       <button
         onClick={() => setOpen(o => !o)}
-        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 0", background: "transparent", border: "none", borderBottom: "2px solid var(--border)", cursor: "pointer" }}
+        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", gap: "8px", padding: "10px 0", background: "transparent", border: "none", borderBottom: "2px solid var(--border)", cursor: "pointer" }}
       >
-        <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 700, color: open ? "#90ee90" : "#d0d0d0" }}>{verb}</span>
+        <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 700, color: open ? "#90ee90" : "#d4c5a9" }}>{verb}</span>
         <span style={{ color: open ? "#90ee90" : "var(--text-muted)", fontSize: "16px", fontWeight: 300 }}>
           <span style={{ display: "inline-block", transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
         </span>
       </button>
       {open && visible.map(phrase => (
+        <div key={phrase.phrase} style={{ paddingLeft: "24px" }}>
         <PhraseRow
-          key={phrase.phrase}
           phrase={phrase}
           isFavorited={favorites.has(phrase.phrase)}
           onToggleFavorite={() => onToggleFavorite(phrase.phrase)}
           onDelete={onDelete}
           onEdit={onEdit}
         />
+        </div>
       ))}
     </div>
   );

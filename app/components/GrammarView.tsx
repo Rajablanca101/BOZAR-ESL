@@ -100,10 +100,10 @@ export default function GrammarView() {
               <div style={{ display: "flex", alignItems: "center" }}>
                 <button
                   onClick={() => toggle(topic.id)}
-                  style={{ flex: 1, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
+                  style={{ flex: 1, display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
                 >
                   <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 700, color: isOpen ? "#90ee90" : "#d0d0d0", letterSpacing: "0.04em" }}>{topic.title}</span>
-                  <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#90ee90" : "#888", fontSize: "16px", marginLeft: "12px" }}>❯</span>
+                  <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#90ee90" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
                 {isCustom && (
                   <button
@@ -133,7 +133,7 @@ export default function GrammarView() {
                         {topic.verbs.map((verb, i) => (
                           <tr key={i} style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
                             <td style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", padding: "9px 16px 9px 0", verticalAlign: "top" }}>{verb.phrase}</td>
-                            <td style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", padding: "9px 0", verticalAlign: "top" }}>{verb.example}</td>
+                            <td style={{ fontFamily: font, fontSize: "16px", color: "#d4c5a9", fontStyle: "italic", padding: "9px 0", verticalAlign: "top" }}>"{verb.example}"</td>
                           </tr>
                         ))}
                       </tbody>
