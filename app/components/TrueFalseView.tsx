@@ -75,7 +75,7 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }:
         </div>
         <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginBottom: item.note ? "6px" : 0 }}>
           <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "#e05a5a", textTransform: "uppercase", letterSpacing: "0.1em", flexShrink: 0 }}>✗</span>
-          <span style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", lineHeight: 1.5, fontStyle: "italic" }}>{item.wrong}</span>
+          <span style={{ fontFamily: font, fontSize: "15px", color: "#ffb347", lineHeight: 1.5, fontStyle: "italic" }}>{item.wrong}</span>
         </div>
         {item.note && (
           <p style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", fontStyle: "italic", lineHeight: 1.5, marginTop: "4px", paddingLeft: "22px" }}>{item.note}</p>
