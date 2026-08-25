@@ -140,103 +140,6 @@ export default function Dictionary() {
         </div>
 
         <nav style={{ padding: "4px 0", flex: 1 }}>
-          {/* Vocab collapsible header */}
-          <button
-            onClick={() => toggleSection("vocab")}
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "10px 24px",
-              background: "transparent",
-              border: "none",
-              borderLeft: "3px solid transparent",
-              cursor: "pointer",
-              marginTop: "4px",
-            }}
-          >
-            <span style={{
-              fontFamily: font,
-              fontSize: "18px",
-              fontWeight: 600,
-              color: vocabOpen ? "#90ee90" : "#a0a0a0",
-              textTransform: "uppercase",
-              letterSpacing: "0.2em",
-            }}>Vocabulary</span>
-            <span style={{ color: vocabOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: vocabOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
-          </button>
-
-          {vocabOpen && (
-            <>
-              {/* Favorites */}
-              {navBtn("Favorites", "FAVORITES", favorites.size)}
-
-              {/* Divider */}
-              <div style={{ height: "1px", background: "var(--border)", margin: "8px 24px" }} />
-
-              {/* Letters */}
-              {availableLetters.map((letter) =>
-                navBtn(letter, letter, getWordsByLetter(letter).filter(w => !deleted.has(w.word)).length)
-              )}
-            </>
-          )}
-          {/* Phrases collapsible header */}
-          <button
-            onClick={() => { toggleSection("phrasalverbs"); setActiveLetter("PHRASES"); }}
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "10px 24px",
-              background: "transparent",
-              border: "none",
-              borderLeft: "3px solid transparent",
-              cursor: "pointer",
-              marginTop: "4px",
-            }}
-          >
-            <span style={{
-              fontFamily: font,
-              fontSize: "18px",
-              fontWeight: 600,
-              color: phrasesOpen ? "#90ee90" : "#a0a0a0",
-              textTransform: "uppercase",
-              letterSpacing: "0.2em",
-            }}>PHRASAL VERBS</span>
-            <span style={{ color: phrasesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: phrasesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
-          </button>
-
-          {/* TRUE/FALSE collapsible header */}
-          <button
-            onClick={() => { toggleSection("truefalse"); setActiveLetter("TRUEFALSE"); }}
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "10px 24px",
-              background: "transparent",
-              border: "none",
-              borderLeft: "3px solid transparent",
-              cursor: "pointer",
-              marginTop: "4px",
-            }}
-          >
-            <span style={{
-              fontFamily: font,
-              fontSize: "18px",
-              fontWeight: 600,
-              color: trueFalseOpen ? "#90ee90" : "#a0a0a0",
-              textTransform: "uppercase",
-              letterSpacing: "0.2em",
-            }}>True/False</span>
-            <span style={{ color: trueFalseOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
-              <span style={{ display: "inline-block", transform: trueFalseOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
-            </span>
-          </button>
-
           {/* Grammar */}
           <button
             onClick={() => { toggleSection("grammar"); setActiveLetter("GRAMMAR"); }}
@@ -248,16 +151,32 @@ export default function Dictionary() {
             </span>
           </button>
 
-          {/* Diminutives */}
-
+          {/* Vocab collapsible header */}
           <button
-            onClick={() => { toggleSection("diminutives"); setActiveLetter("DIMINUTIVES"); }}
+            onClick={() => toggleSection("vocab")}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: diminutivesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Diminutives</span>
-            <span style={{ color: diminutivesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
-              <span style={{ display: "inline-block", transform: diminutivesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
-            </span>
+            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: vocabOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Vocabulary</span>
+            <span style={{ color: vocabOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: vocabOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
+          </button>
+
+          {vocabOpen && (
+            <>
+              {navBtn("Favorites", "FAVORITES", favorites.size)}
+              <div style={{ height: "1px", background: "var(--border)", margin: "8px 24px" }} />
+              {availableLetters.map((letter) =>
+                navBtn(letter, letter, getWordsByLetter(letter).filter(w => !deleted.has(w.word)).length)
+              )}
+            </>
+          )}
+
+          {/* Phrasal Verbs */}
+          <button
+            onClick={() => { toggleSection("phrasalverbs"); setActiveLetter("PHRASES"); }}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: phrasesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>PHRASAL VERBS</span>
+            <span style={{ color: phrasesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: phrasesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
           </button>
 
           {/* Phrases */}
@@ -268,6 +187,28 @@ export default function Dictionary() {
             <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Phrases</span>
             <span style={{ color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
               <span style={{ display: "inline-block", transform: phrasesOpen2 ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
+
+          {/* TRUE/FALSE */}
+          <button
+            onClick={() => { toggleSection("truefalse"); setActiveLetter("TRUEFALSE"); }}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: trueFalseOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>True/False</span>
+            <span style={{ color: trueFalseOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: trueFalseOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
+
+          {/* Diminutives */}
+          <button
+            onClick={() => { toggleSection("diminutives"); setActiveLetter("DIMINUTIVES"); }}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: diminutivesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Diminutives</span>
+            <span style={{ color: diminutivesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: diminutivesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
           </button>
         </nav>
