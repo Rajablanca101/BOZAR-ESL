@@ -15,18 +15,14 @@ type DisplayTopic =
   | { id: string; title: string; _custom: true; _content: string; verbs?: undefined; subsections?: undefined };
 
 export default function GrammarView() {
-  const [openTopics, setOpenTopics] = useState<Set<string>>(new Set());
+  const [openTopic, setOpenTopic] = useState<string | null>(null);
   const [customNotes, setCustomNotes] = useState<CustomNote[]>([]);
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
 
   const toggle = (id: string) => {
-    setOpenTopics(prev => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
+    setOpenTopic(prev => prev === id ? null : id);
   };
 
   const saveNote = () => {
@@ -40,7 +36,7 @@ export default function GrammarView() {
 
   const deleteNote = (id: string) => {
     setCustomNotes(prev => prev.filter(n => n.id !== id));
-    setOpenTopics(prev => { const next = new Set(prev); next.delete(id); return next; });
+    setOpenTopic(prev => prev === id ? null : prev);
   };
 
   const allTopics: DisplayTopic[] = [
@@ -95,7 +91,7 @@ export default function GrammarView() {
       {/* Topics */}
       <div style={{ display: "grid", gap: "0" }}>
         {allTopics.map(topic => {
-          const isOpen = openTopics.has(topic.id);
+          const isOpen = openTopic === topic.id;
           const isCustom = topic._custom === true;
 
           return (
@@ -157,7 +153,7 @@ export default function GrammarView() {
                               {sub.items.map((item, ii) => (
                                 <div key={ii} style={{ paddingLeft: "12px", borderLeft: "2px solid rgba(126,200,227,0.2)" }}>
                                   {item.label && (
-                                    <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 600, color: "var(--cream)" }}>{item.label}</div>
+                                    <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 400, color: "var(--cream)" }}>{item.label}</div>
                                   )}
                                   {item.text && (
                                     <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", fontStyle: "italic", marginTop: item.label ? "2px" : "0" }}>{item.text}</div>

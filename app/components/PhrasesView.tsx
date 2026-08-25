@@ -122,7 +122,7 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
         onClick={() => setOpen(o => !o)}
         style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 0", background: "transparent", border: "none", borderBottom: "2px solid var(--border)", cursor: "pointer" }}
       >
-        <span style={{ fontFamily: font, fontSize: "22px", fontWeight: 700, color: open ? "#90ee90" : "#d0d0d0" }}>{verb}</span>
+        <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 700, color: open ? "#90ee90" : "#d0d0d0" }}>{verb}</span>
         <span style={{ color: open ? "#90ee90" : "var(--text-muted)", fontSize: "16px", fontWeight: 300 }}>
           <span style={{ display: "inline-block", transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
         </span>

@@ -69,7 +69,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
 
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
         <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.fullName}</td>
-        <td style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", padding: "10px 0" }}>{row.nicknames}</td>
+        <td style={{ fontFamily: font, fontSize: "14px", color: "#d4c5a9", padding: "10px 0" }}>{row.nicknames}</td>
         <td style={{ textAlign: "right", padding: "10px 0" }}>
           <div style={{ display: "flex", gap: "18px", alignItems: "center", justifyContent: "flex-end" }}>
             <button
