@@ -231,7 +231,7 @@ export default function Dictionary() {
         marginLeft: "var(--sidebar-width)",
         flex: 1,
         padding: "48px 56px 80px",
-        maxWidth: "900px",
+        maxWidth: "1170px",
       }}>
         {isGrammar ? <GrammarView /> : isDiminutives ? <DiminutivesView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
           <section>
