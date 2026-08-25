@@ -1,6 +1,31 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Word } from "../data/words";
+
+function useArabicTranslation(word: string): string {
+  const cacheKey = `ar_${word.toLowerCase()}`;
+  const [translation, setTranslation] = useState<string>(() => {
+    try { return localStorage.getItem(cacheKey) ?? ""; } catch { return ""; }
+  });
+
+  useEffect(() => {
+    if (translation) return;
+    let cancelled = false;
+    fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`)
+      .then(r => r.json())
+      .then(data => {
+        const t = data?.responseData?.translatedText ?? "";
+        if (!cancelled && t) {
+          setTranslation(t);
+          try { localStorage.setItem(cacheKey, t); } catch {}
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [word, cacheKey, translation]);
+
+  return translation;
+}
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -26,6 +51,7 @@ interface WordCardProps {
 }
 
 export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete, onEdit }: WordCardProps) {
+  const arabic = useArabicTranslation(word.word);
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editWord, setEditWord] = useState(word.word);
@@ -75,10 +101,11 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
       <div style={{ padding: "10px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
         <div style={{ display: "flex", gap: "12px", alignItems: "baseline", paddingRight: "104px" }}>
           <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "200px", flexShrink: 0 }}>{word.word}</span>
+          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "16px", color: "#c8a96e", minWidth: "140px", flexShrink: 0, direction: "rtl", textAlign: "right" }}>{arabic || "…"}</span>
           <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{word.definition}</span>
         </div>
         {word.example && (
-          <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "212px", paddingRight: "104px" }}>"{word.example}"</p>
+          <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "364px", paddingRight: "104px" }}>"{word.example}"</p>
         )}
         <div style={{ position: "absolute", top: "10px", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
           <button
