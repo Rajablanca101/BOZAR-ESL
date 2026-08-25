@@ -1,0 +1,188 @@
+"use client";
+import { useState } from "react";
+import { grammarTopics, GrammarTopic } from "../data/grammar";
+
+const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
+
+interface CustomNote {
+  id: string;
+  title: string;
+  content: string;
+}
+
+type DisplayTopic =
+  | (GrammarTopic & { _custom?: false; _content?: undefined })
+  | { id: string; title: string; _custom: true; _content: string; verbs?: undefined; subsections?: undefined };
+
+export default function GrammarView() {
+  const [openTopics, setOpenTopics] = useState<Set<string>>(new Set());
+  const [customNotes, setCustomNotes] = useState<CustomNote[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newContent, setNewContent] = useState("");
+
+  const toggle = (id: string) => {
+    setOpenTopics(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const saveNote = () => {
+    if (!newTitle.trim()) return;
+    const id = "custom-" + Date.now();
+    setCustomNotes(prev => [...prev, { id, title: newTitle.trim(), content: newContent.trim() }]);
+    setNewTitle("");
+    setNewContent("");
+    setAdding(false);
+  };
+
+  const deleteNote = (id: string) => {
+    setCustomNotes(prev => prev.filter(n => n.id !== id));
+    setOpenTopics(prev => { const next = new Set(prev); next.delete(id); return next; });
+  };
+
+  const allTopics: DisplayTopic[] = [
+    ...grammarTopics,
+    ...customNotes.map(n => ({ id: n.id, title: n.title, _custom: true as const, _content: n.content })),
+  ];
+
+  return (
+    <section>
+      {/* Add modal */}
+      {adding && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
+            <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Add Note</p>
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Title</label>
+              <input
+                value={newTitle}
+                onChange={e => setNewTitle(e.target.value)}
+                style={{ width: "100%", fontFamily: font, fontSize: "15px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box" }}
+              />
+            </div>
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Content</label>
+              <textarea
+                value={newContent}
+                onChange={e => setNewContent(e.target.value)}
+                rows={5}
+                style={{ width: "100%", fontFamily: font, fontSize: "15px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box", resize: "vertical" }}
+              />
+            </div>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
+              <button onClick={() => { setAdding(false); setNewTitle(""); setNewContent(""); }} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={saveNote} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Add</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
+      <div style={{ display: "flex", alignItems: "center", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
+        <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", textTransform: "uppercase", letterSpacing: "0.08em" }}>GRAMMAR</span>
+        <button
+          onClick={() => setAdding(true)}
+          style={{ marginLeft: "auto", background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+          onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+          title="Add note"
+        >+</button>
+      </div>
+
+      {/* Topics */}
+      <div style={{ display: "grid", gap: "0" }}>
+        {allTopics.map(topic => {
+          const isOpen = openTopics.has(topic.id);
+          const isCustom = topic._custom === true;
+
+          return (
+            <div key={topic.id} style={{ borderBottom: "1px solid var(--border)" }}>
+              {/* Topic header */}
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <button
+                  onClick={() => toggle(topic.id)}
+                  style={{ flex: 1, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
+                >
+                  <span style={{ fontFamily: font, fontSize: "20px", fontWeight: 700, color: isOpen ? "#90ee90" : "#d0d0d0", letterSpacing: "0.04em" }}>{topic.title}</span>
+                  <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#90ee90" : "#888", fontSize: "16px", marginLeft: "12px" }}>❯</span>
+                </button>
+                {isCustom && (
+                  <button
+                    onClick={() => deleteNote(topic.id)}
+                    style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "18px", padding: "4px 8px", marginLeft: "8px", lineHeight: 1, transition: "color 0.2s" }}
+                    onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
+                    onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}
+                    title="Delete note"
+                  >✕</button>
+                )}
+              </div>
+
+              {/* Content when open */}
+              {isOpen && (
+                <div style={{ paddingLeft: "16px", paddingBottom: "20px" }}>
+                  {isCustom ? (
+                    <pre style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0 }}>{topic._content}</pre>
+                  ) : topic.id === "to-verb" && topic.verbs ? (
+                    <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "4px" }}>
+                      <thead>
+                        <tr>
+                          <th style={{ fontFamily: font, fontSize: "13px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>PHRASE</th>
+                          <th style={{ fontFamily: font, fontSize: "13px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>EXAMPLE</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {topic.verbs.map((verb, i) => (
+                          <tr key={i} style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                            <td style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", padding: "9px 16px 9px 0", verticalAlign: "top" }}>{verb.phrase}</td>
+                            <td style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", padding: "9px 0", verticalAlign: "top" }}>{verb.example}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : topic.subsections ? (
+                    <div style={{ display: "grid", gap: "18px", marginTop: "8px" }}>
+                      {topic.subsections.map((sub, si) => (
+                        <div key={si}>
+                          {sub.title && (
+                            <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", marginBottom: "6px", letterSpacing: "0.03em" }}>{sub.title}</div>
+                          )}
+                          {sub.body && (
+                            <p style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", margin: "0 0 8px 0", fontStyle: "italic" }}>{sub.body}</p>
+                          )}
+                          {sub.items && sub.items.length > 0 && (
+                            <div style={{ display: "grid", gap: "6px" }}>
+                              {sub.items.map((item, ii) => (
+                                <div key={ii} style={{ paddingLeft: "12px", borderLeft: "2px solid rgba(126,200,227,0.2)" }}>
+                                  {item.label && (
+                                    <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 600, color: "var(--cream)" }}>{item.label}</div>
+                                  )}
+                                  {item.text && (
+                                    <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", fontStyle: "italic", marginTop: item.label ? "2px" : "0" }}>{item.text}</div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          {sub.bullets && sub.bullets.length > 0 && (
+                            <ul style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
+                              {sub.bullets.map((b, bi) => (
+                                <li key={bi} style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", marginBottom: "4px" }}>{b}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

@@ -6,6 +6,7 @@ import DiminutivesView from "./DiminutivesView";
 import PhrasesView from "./PhrasesView";
 import TrueFalseView from "./TrueFalseView";
 import ExpressionsView from "./ExpressionsView";
+import GrammarView from "./GrammarView";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -21,6 +22,7 @@ export default function Dictionary() {
   const diminutivesOpen = activeSection === "diminutives";
   const phrasesOpen2 = activeSection === "phrases";
   const isExpressions = activeLetter === "EXPRESSIONS";
+  const isGrammar = activeLetter === "GRAMMAR";
   const [deleted, setDeleted] = useState<Set<string>>(new Set());
   const [editedWords, setEditedWords] = useState<Record<string, Word>>({});
   const [addedWords, setAddedWords] = useState<Word[]>([]);
@@ -234,7 +236,7 @@ export default function Dictionary() {
 
           {/* Grammar */}
           <button
-            onClick={() => toggleSection("grammar")}
+            onClick={() => { toggleSection("grammar"); setActiveLetter("GRAMMAR"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
             <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: grammarOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Grammar</span>
@@ -287,7 +289,7 @@ export default function Dictionary() {
         padding: "48px 56px 80px",
         maxWidth: "900px",
       }}>
-        {isDiminutives ? <DiminutivesView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
+        {isGrammar ? <GrammarView /> : isDiminutives ? <DiminutivesView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
           <section>
             {addingWord && (
               <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
