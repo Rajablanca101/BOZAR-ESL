@@ -53,7 +53,7 @@ export default function LetterSection({ letter, words }: LetterSectionProps) {
         gap: "16px",
       }}>
         {words.map((word, idx) => (
-          <WordCard key={word.word} word={word} index={idx} isFavorited={false} onToggleFavorite={() => {}} onDelete={() => {}} />
+          <WordCard key={word.word} word={word} index={idx} isFavorited={false} onToggleFavorite={() => {}} onDelete={() => {}} onEdit={() => {}} />
         ))}
       </div>
     </section>

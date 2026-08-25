@@ -33,7 +33,10 @@ export default function Dictionary() {
   const availableLetters = getAvailableLetters();
 
   const editWord = (original: string, updates: { word: string; definition: string; example: string }) => {
-    setEditedWords(prev => ({ ...prev, [original]: { ...updates } }));
+    setEditedWords(prev => {
+      const existing = prev[original] ?? eslWords.find(w => w.word === original) ?? addedWords.find(w => w.word === original);
+      return { ...prev, [original]: { ...(existing as Word), ...updates } };
+    });
   };
 
   const applyEdits = (ws: Word[]) => ws.map(w => editedWords[w.word] ? { ...w, ...editedWords[w.word] } : w);
@@ -58,7 +61,7 @@ export default function Dictionary() {
 
   const saveNewWord = () => {
     if (!newWord.trim()) return;
-    setAddedWords(prev => [...prev, { word: newWord.trim(), definition: newDef.trim(), example: newEx.trim() }]);
+    setAddedWords(prev => [...prev, { word: newWord.trim(), definition: newDef.trim(), example: newEx.trim(), phonetic: "", partOfSpeech: "", letter: newWord.trim()[0]?.toUpperCase() ?? "" }]);
     setNewWord(""); setNewDef(""); setNewEx("");
     setAddingWord(false);
   };
