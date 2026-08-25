@@ -91,7 +91,7 @@ export default function Dictionary() {
       >
         <span style={{
           fontFamily: font,
-          fontSize: "18px",
+          fontSize: "14px",
           fontWeight: isActive ? 600 : 400,
           color: key === "FAVORITES" ? "#4caf50" : isActive ? "var(--amber)" : "var(--text-primary)",
           letterSpacing: "0.05em",
@@ -99,7 +99,7 @@ export default function Dictionary() {
           alignItems: "center",
           gap: "8px",
         }}>
-          {key === "FAVORITES" && <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>}
+          {key === "FAVORITES" && <span style={{ fontSize: "17px", color: "#4caf50" }}>★</span>}
           {label}
         </span>
         <span style={{
@@ -145,7 +145,7 @@ export default function Dictionary() {
             onClick={() => { toggleSection("grammar"); setActiveLetter("GRAMMAR"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: grammarOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Grammar</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: grammarOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Grammar</span>
             <span style={{ color: grammarOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
               <span style={{ display: "inline-block", transform: grammarOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
@@ -156,7 +156,7 @@ export default function Dictionary() {
             onClick={() => toggleSection("vocab")}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: vocabOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Vocabulary</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: vocabOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Vocabulary</span>
             <span style={{ color: vocabOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: vocabOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
           </button>
 
@@ -175,7 +175,7 @@ export default function Dictionary() {
             onClick={() => { toggleSection("phrasalverbs"); setActiveLetter("PHRASES"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: phrasesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>PHRASAL VERBS</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: phrasesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>PHRASAL VERBS</span>
             <span style={{ color: phrasesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: phrasesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
           </button>
 
@@ -184,7 +184,7 @@ export default function Dictionary() {
             onClick={() => { toggleSection("phrases"); setActiveLetter("EXPRESSIONS"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Phrases</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Phrases</span>
             <span style={{ color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
               <span style={{ display: "inline-block", transform: phrasesOpen2 ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
@@ -195,7 +195,7 @@ export default function Dictionary() {
             onClick={() => { toggleSection("truefalse"); setActiveLetter("TRUEFALSE"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: trueFalseOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>True/False</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: trueFalseOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>True/False</span>
             <span style={{ color: trueFalseOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
               <span style={{ display: "inline-block", transform: trueFalseOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
@@ -206,7 +206,7 @@ export default function Dictionary() {
             onClick={() => { toggleSection("diminutives"); setActiveLetter("DIMINUTIVES"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: diminutivesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Diminutives</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: diminutivesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Diminutives</span>
             <span style={{ color: diminutivesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
               <span style={{ display: "inline-block", transform: diminutivesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
