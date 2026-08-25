@@ -102,7 +102,7 @@ export default function GrammarView() {
                   onClick={() => toggle(topic.id)}
                   style={{ flex: 1, display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
                 >
-                  <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 700, color: isOpen ? "#90ee90" : "#d0d0d0", letterSpacing: "0.04em" }}>{topic.title}</span>
+                  <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 700, color: isOpen ? "#90ee90" : "#d0d0d0", letterSpacing: "0.04em", minWidth: "260px" }}>{topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#90ee90" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
                 {isCustom && (
@@ -153,7 +153,7 @@ export default function GrammarView() {
                               {sub.items.map((item, ii) => (
                                 <div key={ii} style={{ paddingLeft: "12px", borderLeft: "2px solid rgba(126,200,227,0.2)" }}>
                                   {item.label && (
-                                    <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 400, color: "var(--cream)" }}>{item.label}</div>
+                                    <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 400, color: "#d4c5a9", fontStyle: "italic" }}>"{item.label}"</div>
                                   )}
                                   {item.text && (
                                     <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", fontStyle: "italic", marginTop: item.label ? "2px" : "0" }}>{item.text}</div>
