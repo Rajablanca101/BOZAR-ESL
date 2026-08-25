@@ -71,10 +71,10 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit }: 
 
       <div style={{ padding: "10px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
         <div style={{ display: "flex", gap: "12px", alignItems: "baseline", paddingRight: "104px" }}>
-          <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "200px", flexShrink: 0, textTransform: "capitalize" }}>{phrase.phrase}</span>
+          <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "160px", flexShrink: 0, textTransform: "capitalize" }}>{phrase.phrase}</span>
           <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{phrase.definition}</span>
         </div>
-        <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "212px", paddingRight: "104px" }}>"{phrase.example}"</p>
+        <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "172px", paddingRight: "104px" }}>"{phrase.example}"</p>
         <div style={{ position: "absolute", top: "10px", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
           <button
             onClick={onToggleFavorite}
