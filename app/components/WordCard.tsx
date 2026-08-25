@@ -101,7 +101,7 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
       <div style={{ padding: "10px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
         <div style={{ display: "flex", gap: "12px", alignItems: "baseline", paddingRight: "104px" }}>
           <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "200px", flexShrink: 0 }}>{word.word}</span>
-          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "16px", color: "#c8a96e", minWidth: "140px", flexShrink: 0, direction: "rtl", textAlign: "right" }}>{arabic || "…"}</span>
+          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "20.8px", color: "#FFD700", minWidth: "140px", flexShrink: 0, direction: "rtl", textAlign: "right" }}>{arabic || "…"}</span>
           <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{word.definition}</span>
         </div>
         {word.example && (
