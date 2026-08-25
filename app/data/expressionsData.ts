@@ -108,6 +108,7 @@ export const expressions: Expression[] = [
   { phrase: "It doesn't harmonize" },
   { phrase: "It drives more views / clicks" },
   { phrase: "It has a mental toll" },
+  { phrase: "It is scorching / It is boiling / It is boiling hot / It is blazing / It is burning hot" },
   { phrase: "It is not an either or question" },
   { phrase: "It just numbs you" },
   { phrase: "It lives rent free in my head" },

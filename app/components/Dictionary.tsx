@@ -7,6 +7,7 @@ import PhrasesView from "./PhrasesView";
 import TrueFalseView from "./TrueFalseView";
 import ExpressionsView from "./ExpressionsView";
 import GrammarView from "./GrammarView";
+import HomophonesView from "./HomophonesView";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -20,6 +21,7 @@ export default function Dictionary() {
   const trueFalseOpen = activeSection === "truefalse";
   const grammarOpen = activeSection === "grammar";
   const diminutivesOpen = activeSection === "diminutives";
+  const homophonesOpen = activeSection === "homophones";
   const phrasesOpen2 = activeSection === "phrases";
   const isExpressions = activeLetter === "EXPRESSIONS";
   const isGrammar = activeLetter === "GRAMMAR";
@@ -56,6 +58,7 @@ export default function Dictionary() {
 
   const isFavorites = activeLetter === "FAVORITES";
   const isDiminutives = activeLetter === "DIMINUTIVES";
+  const isHomophones = activeLetter === "HOMOPHONES";
   const isPhrases = activeLetter === "PHRASES";
   const isTrueFalse = activeLetter === "TRUEFALSE";
 
@@ -211,6 +214,17 @@ export default function Dictionary() {
               <span style={{ display: "inline-block", transform: diminutivesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
           </button>
+
+          {/* Homophones */}
+          <button
+            onClick={() => { toggleSection("homophones"); setActiveLetter("HOMOPHONES"); }}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: homophonesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Homophones</span>
+            <span style={{ color: homophonesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: homophonesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
         </nav>
 
 
@@ -233,7 +247,7 @@ export default function Dictionary() {
         padding: "48px 56px 80px",
         maxWidth: "1170px",
       }}>
-        {isGrammar ? <GrammarView /> : isDiminutives ? <DiminutivesView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
+        {isGrammar ? <GrammarView /> : isDiminutives ? <DiminutivesView /> : isHomophones ? <HomophonesView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
           <section>
             {addingWord && (
               <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
