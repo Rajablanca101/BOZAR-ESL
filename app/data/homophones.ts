@@ -27,6 +27,7 @@ export const homophones: HomophoneEntry[] = [
   { words: "pair / pear / pare", meanings: "two of something / the fruit / to peel or trim" },
   { words: "peace / piece", meanings: "absence of conflict / a portion of something" },
   { words: "plain / plane", meanings: "simple or flat land / an aircraft" },
+  { words: "quit / quite / quiet", meanings: "to stop doing something / fairly or completely / making little or no noise (note: 'quiete' is not a word)" },
   { words: "rain / reign / rein", meanings: "water from clouds / to rule / a strap for a horse" },
   { words: "road / rode", meanings: "a path for vehicles / past tense of ride" },
   { words: "role / roll", meanings: "a part played / to turn over or a bread roll" },
