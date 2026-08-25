@@ -309,6 +309,31 @@ export default function Dictionary() {
           </section>
         )}
       </main>
+
+      {/* Floating To Top button */}
+      <button
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        style={{
+          position: "fixed",
+          bottom: "32px",
+          right: "32px",
+          zIndex: 200,
+          background: "var(--navy-light)",
+          border: "1px solid var(--border)",
+          borderRadius: "4px",
+          color: "#7ec8e3",
+          fontFamily: font,
+          fontSize: "12px",
+          fontWeight: 600,
+          letterSpacing: "0.1em",
+          padding: "10px 16px",
+          cursor: "pointer",
+          transition: "all 0.2s",
+        }}
+        onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; e.currentTarget.style.borderColor = "#7ec8e3"; }}
+        onMouseLeave={e => { e.currentTarget.style.background = "var(--navy-light)"; e.currentTarget.style.borderColor = "var(--border)"; }}
+        title="Scroll to top"
+      >TO TOP</button>
     </div>
   );
 }
