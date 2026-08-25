@@ -147,7 +147,7 @@ export default function GrammarView() {
                       {topic.subsections.map((sub, si) => (
                         <div key={si}>
                           {sub.title && (
-                            <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", marginBottom: "6px", letterSpacing: "0.03em" }}>{sub.title}</div>
+                            <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", marginBottom: "6px", letterSpacing: "0.03em" }}>{sub.title.charAt(0).toUpperCase() + sub.title.slice(1).toLowerCase()}</div>
                           )}
                           {sub.body && (
                             <p style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", margin: "0 0 8px 0", fontStyle: "italic" }}>{sub.body}</p>
