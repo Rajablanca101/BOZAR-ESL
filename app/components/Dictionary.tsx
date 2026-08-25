@@ -1,0 +1,368 @@
+"use client";
+import { useState } from "react";
+import { getWordsByLetter, getAvailableLetters, eslWords, Word } from "../data/words";
+import WordCard from "./WordCard";
+import DiminutivesView from "./DiminutivesView";
+import PhrasesView from "./PhrasesView";
+import TrueFalseView from "./TrueFalseView";
+import ExpressionsView from "./ExpressionsView";
+
+const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
+
+export default function Dictionary() {
+  const [activeLetter, setActiveLetter] = useState("A");
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const toggleSection = (name: string) => setActiveSection(prev => prev === name ? null : name);
+  const vocabOpen = activeSection === "vocab";
+  const phrasesOpen = activeSection === "phrasalverbs";
+  const trueFalseOpen = activeSection === "truefalse";
+  const grammarOpen = activeSection === "grammar";
+  const diminutivesOpen = activeSection === "diminutives";
+  const phrasesOpen2 = activeSection === "phrases";
+  const isExpressions = activeLetter === "EXPRESSIONS";
+  const [deleted, setDeleted] = useState<Set<string>>(new Set());
+  const [editedWords, setEditedWords] = useState<Record<string, Word>>({});
+  const [addedWords, setAddedWords] = useState<Word[]>([]);
+  const [addingWord, setAddingWord] = useState(false);
+  const [newWord, setNewWord] = useState("");
+  const [newDef, setNewDef] = useState("");
+  const [newEx, setNewEx] = useState("");
+  const availableLetters = getAvailableLetters();
+
+  const editWord = (original: string, updates: { word: string; definition: string; example: string }) => {
+    setEditedWords(prev => ({ ...prev, [original]: { ...updates } }));
+  };
+
+  const applyEdits = (ws: Word[]) => ws.map(w => editedWords[w.word] ? { ...w, ...editedWords[w.word] } : w);
+
+  const toggleFavorite = (word: string) => {
+    setFavorites(prev => {
+      const next = new Set(prev);
+      next.has(word) ? next.delete(word) : next.add(word);
+      return next;
+    });
+  };
+
+  const deleteWord = (word: string) => {
+    setDeleted(prev => new Set(prev).add(word));
+    setFavorites(prev => { const next = new Set(prev); next.delete(word); return next; });
+  };
+
+  const isFavorites = activeLetter === "FAVORITES";
+  const isDiminutives = activeLetter === "DIMINUTIVES";
+  const isPhrases = activeLetter === "PHRASES";
+  const isTrueFalse = activeLetter === "TRUEFALSE";
+
+  const saveNewWord = () => {
+    if (!newWord.trim()) return;
+    setAddedWords(prev => [...prev, { word: newWord.trim(), definition: newDef.trim(), example: newEx.trim() }]);
+    setNewWord(""); setNewDef(""); setNewEx("");
+    setAddingWord(false);
+  };
+
+  const addedForLetter = addedWords.filter(w => !deleted.has(w.word) && w.word[0]?.toUpperCase() === activeLetter);
+  const favoriteWords: Word[] = applyEdits([...eslWords, ...addedWords].filter(w => favorites.has(w.word) && !deleted.has(w.word)));
+  const words = applyEdits(isFavorites ? favoriteWords : [...getWordsByLetter(activeLetter).filter(w => !deleted.has(w.word)), ...addedForLetter]);
+
+  const navBtn = (label: string, key: string, count: number) => {
+    const isActive = activeLetter === key;
+    return (
+      <button
+        key={key}
+        onClick={() => setActiveLetter(key)}
+        style={{
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "10px 24px",
+          background: isActive ? "rgba(200, 146, 42, 0.12)" : "transparent",
+          border: "none",
+          borderLeft: isActive ? "3px solid var(--amber)" : "3px solid transparent",
+          cursor: "pointer",
+          transition: "all 0.2s ease",
+        }}
+      >
+        <span style={{
+          fontFamily: font,
+          fontSize: "18px",
+          fontWeight: isActive ? 600 : 400,
+          color: key === "FAVORITES" ? "#4caf50" : isActive ? "var(--amber)" : "var(--text-primary)",
+          letterSpacing: "0.05em",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+        }}>
+          {key === "FAVORITES" && <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>}
+          {label}
+        </span>
+        <span style={{
+          fontSize: "11px",
+          color: isActive ? "var(--amber-light)" : "var(--text-muted)",
+          fontFamily: font,
+          fontStyle: "italic",
+        }}>{count}</span>
+      </button>
+    );
+  };
+
+  return (
+    <div style={{ display: "flex", minHeight: "100vh" }}>
+      {/* Sidebar */}
+      <aside style={{
+        width: "var(--sidebar-width)",
+        height: "100vh",
+        background: "var(--navy-light)",
+        borderRight: "1px solid var(--border)",
+        display: "flex",
+        flexDirection: "column",
+        position: "fixed",
+        top: 0,
+        left: 0,
+        zIndex: 100,
+        overflowY: "auto",
+      }}>
+        <div style={{ padding: "32px 24px 24px", borderBottom: "1px solid var(--border)" }}>
+          <div style={{
+            fontFamily: font,
+            fontSize: "28px",
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            color: "#f5c518",
+            lineHeight: 1,
+          }}>BOZAR ESL</div>
+        </div>
+
+        <nav style={{ padding: "4px 0", flex: 1 }}>
+          {/* Vocab collapsible header */}
+          <button
+            onClick={() => toggleSection("vocab")}
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "10px 24px",
+              background: "transparent",
+              border: "none",
+              borderLeft: "3px solid transparent",
+              cursor: "pointer",
+              marginTop: "4px",
+            }}
+          >
+            <span style={{
+              fontFamily: font,
+              fontSize: "18px",
+              fontWeight: 600,
+              color: vocabOpen ? "#90ee90" : "#a0a0a0",
+              textTransform: "uppercase",
+              letterSpacing: "0.2em",
+            }}>Vocabulary</span>
+            <span style={{ color: vocabOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: vocabOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
+          </button>
+
+          {vocabOpen && (
+            <>
+              {/* Favorites */}
+              {navBtn("Favorites", "FAVORITES", favorites.size)}
+
+              {/* Divider */}
+              <div style={{ height: "1px", background: "var(--border)", margin: "8px 24px" }} />
+
+              {/* Letters */}
+              {availableLetters.map((letter) =>
+                navBtn(letter, letter, getWordsByLetter(letter).filter(w => !deleted.has(w.word)).length)
+              )}
+            </>
+          )}
+          {/* Phrases collapsible header */}
+          <button
+            onClick={() => { toggleSection("phrasalverbs"); setActiveLetter("PHRASES"); }}
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "10px 24px",
+              background: "transparent",
+              border: "none",
+              borderLeft: "3px solid transparent",
+              cursor: "pointer",
+              marginTop: "4px",
+            }}
+          >
+            <span style={{
+              fontFamily: font,
+              fontSize: "18px",
+              fontWeight: 600,
+              color: phrasesOpen ? "#90ee90" : "#a0a0a0",
+              textTransform: "uppercase",
+              letterSpacing: "0.2em",
+            }}>PHRASAL VERBS</span>
+            <span style={{ color: phrasesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: phrasesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
+          </button>
+
+          {/* TRUE/FALSE collapsible header */}
+          <button
+            onClick={() => { toggleSection("truefalse"); setActiveLetter("TRUEFALSE"); }}
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "10px 24px",
+              background: "transparent",
+              border: "none",
+              borderLeft: "3px solid transparent",
+              cursor: "pointer",
+              marginTop: "4px",
+            }}
+          >
+            <span style={{
+              fontFamily: font,
+              fontSize: "18px",
+              fontWeight: 600,
+              color: trueFalseOpen ? "#90ee90" : "#a0a0a0",
+              textTransform: "uppercase",
+              letterSpacing: "0.2em",
+            }}>True/False</span>
+            <span style={{ color: trueFalseOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: trueFalseOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
+
+          {/* Grammar */}
+          <button
+            onClick={() => toggleSection("grammar")}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: grammarOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Grammar</span>
+            <span style={{ color: grammarOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: grammarOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
+
+          {/* Diminutives */}
+
+          <button
+            onClick={() => { toggleSection("diminutives"); setActiveLetter("DIMINUTIVES"); }}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: diminutivesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Diminutives</span>
+            <span style={{ color: diminutivesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: diminutivesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
+
+          {/* Phrases */}
+          <button
+            onClick={() => { toggleSection("phrases"); setActiveLetter("EXPRESSIONS"); }}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 600, color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Phrases</span>
+            <span style={{ color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: phrasesOpen2 ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
+        </nav>
+
+
+        <div style={{
+          padding: "20px 24px",
+          borderTop: "1px solid var(--border)",
+          fontSize: "11px",
+          color: "var(--text-muted)",
+          fontStyle: "italic",
+          letterSpacing: "0.05em",
+        }}>
+          {availableLetters.length} letters · {eslWords.length} words
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <main style={{
+        marginLeft: "var(--sidebar-width)",
+        flex: 1,
+        padding: "48px 56px 80px",
+        maxWidth: "900px",
+      }}>
+        {isDiminutives ? <DiminutivesView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
+          <section>
+            {addingWord && (
+              <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
+                  <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Add Word</p>
+                  {([["Word", newWord, setNewWord], ["Definition", newDef, setNewDef], ["Example", newEx, setNewEx]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
+                    <div key={label} style={{ marginBottom: "16px" }}>
+                      <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>{label}</label>
+                      <input value={value} onChange={e => setter(e.target.value)} style={{ width: "100%", fontFamily: font, fontSize: "15px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box" }} />
+                    </div>
+                  ))}
+                  <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
+                    <button onClick={() => setAddingWord(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+                    <button onClick={saveNewWord} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Add</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "24px",
+              marginBottom: "28px",
+              paddingBottom: "16px",
+              borderBottom: "1px solid var(--border)",
+            }}>
+              <span style={{
+                fontFamily: font,
+                fontSize: "72px",
+                fontWeight: 700,
+                color: "var(--amber)",
+                lineHeight: 0.9,
+                opacity: 0.9,
+                letterSpacing: "-0.02em",
+              }}>
+                {isFavorites ? (
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4caf50" strokeWidth="0.8" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+                  </svg>
+                ) : activeLetter}
+              </span>
+              <div style={{
+                fontFamily: font,
+                fontSize: "14px",
+                fontStyle: "italic",
+                color: "var(--text-secondary)",
+              }}>
+                {isFavorites ? `${words.length} favorite ${words.length === 1 ? "word" : "words"}` : `${words.length} ${words.length === 1 ? "word" : "words"}`}
+              </div>
+              {!isFavorites && (
+                <button
+                  onClick={() => setAddingWord(true)}
+                  style={{ marginLeft: "auto", background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+                  onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+                  title="Add new word"
+                >+</button>
+              )}
+            </div>
+            <div style={{ display: "grid", gap: "16px" }}>
+              {words.map((word, idx) => (
+                <WordCard
+                  key={word.word}
+                  word={word}
+                  index={idx}
+                  isFavorited={favorites.has(word.word)}
+                  onToggleFavorite={toggleFavorite}
+                  onDelete={deleteWord}
+                  onEdit={editWord}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
