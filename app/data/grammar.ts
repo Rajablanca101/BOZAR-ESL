@@ -793,6 +793,186 @@ export const grammarTopics: GrammarTopic[] = [
     ],
   },
   {
+    id: "pronoun-reference",
+    title: "PRONOUN REFERENCE",
+    subsections: [
+      {
+        title: "Avoid Vague This, That, Which, It",
+        body: "Pronouns should refer clearly to a specific noun. Vague reference confuses readers.",
+        items: [
+          { label: "Vague: She quit, which surprised everyone.", text: "Better: She quit, a decision that surprised everyone." },
+          { label: "Vague: He was late. This made her angry.", text: "Better: His lateness made her angry." },
+          { label: "Vague: They finished early. It was a relief.", text: "Better: Finishing early was a relief." },
+        ],
+      },
+      {
+        title: "Avoid Indefinite They, It, You",
+        body: "Don't use they, it, or you when no clear antecedent exists.",
+        items: [
+          { label: "Vague: They say exercise is important.", text: "Better: Experts say exercise is important." },
+          { label: "Vague: In the article, it says prices rose.", text: "Better: The article says prices rose." },
+          { label: "Vague: You should always read the fine print.", text: "Better: Readers should always read the fine print." },
+        ],
+      },
+      {
+        title: "Use Who / Whom for Persons",
+        body: "Use who or whom when referring to people — not which or that alone.",
+        items: [
+          { label: "Incorrect: The lawyer that argued the case won.", text: "Better: The lawyer who argued the case won." },
+          { label: "Incorrect: The student which passed was awarded.", text: "Better: The student who passed was awarded." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "point-of-view",
+    title: "POINT OF VIEW",
+    subsections: [
+      {
+        title: "Consistent Person",
+        body: "Do not shift between first, second, and third person within a passage.",
+        items: [
+          { label: "Inconsistent: When you exercise regularly, one feels better.", text: "Consistent: When you exercise regularly, you feel better." },
+          { label: "Inconsistent: I enjoy hiking because you get fresh air.", text: "Consistent: I enjoy hiking because I get fresh air." },
+        ],
+      },
+      {
+        title: "Consistent Number",
+        body: "Do not shift between singular and plural without reason.",
+        items: [
+          { label: "Inconsistent: A student should do their best to reach their potential.", text: "Consistent: Students should do their best to reach their potential." },
+          { label: "Inconsistent: A doctor must take care of themselves.", text: "Consistent: Doctors must take care of themselves." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "coordination-subordination",
+    title: "COORDINATION & SUBORDINATION",
+    subsections: [
+      {
+        title: "Coordination",
+        body: "Join two equal, related ideas using a coordinating conjunction (for, and, nor, but, or, yet, so).",
+        items: [
+          { label: "She studied hard, and she passed the exam." },
+          { label: "He wanted to go, but it was raining." },
+        ],
+      },
+      {
+        title: "Avoid Excessive Coordination",
+        body: "Too many 'and' or 'but' connections produce run-on, choppy writing.",
+        items: [
+          { label: "Choppy: He was tired and he sat down and he fell asleep.", text: "Better: Exhausted, he sat down and fell asleep." },
+        ],
+      },
+      {
+        title: "Subordination",
+        body: "Use subordinating conjunctions (although, because, since, when, if) to show that one idea is less important.",
+        items: [
+          { label: "Although she was tired, she finished the report." },
+          { label: "Because it rained, the game was cancelled." },
+        ],
+      },
+      {
+        title: "Avoid Faulty Subordination",
+        body: "Don't subordinate the main idea — the most important thought should be in the main clause.",
+        items: [
+          { label: "Faulty: He was driving home when he noticed a flat tire.", text: "Better (if tire is the point): He noticed a flat tire while driving home." },
+          { label: "Faulty: Although she won the award, she worked for years.", text: "Better: She worked for years before winning the award." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "sentence-structure",
+    title: "SENTENCE STRUCTURE",
+    subsections: [
+      {
+        title: "Avoid Weak Be Verbs",
+        body: "Replace forms of be (is, are, was, were) with stronger, more specific verbs where possible.",
+        items: [
+          { label: "Weak: The report is a summary of the findings.", text: "Better: The report summarizes the findings." },
+          { label: "Weak: Her response was a reflection of her frustration.", text: "Better: Her response reflected her frustration." },
+        ],
+      },
+      {
+        title: "Avoid Expletive Constructions",
+        body: "Constructions starting with 'there is/are' or 'it is' often weaken sentences. Rewrite with a direct subject.",
+        items: [
+          { label: "Weak: There are many students who struggle with grammar.", text: "Better: Many students struggle with grammar." },
+          { label: "Weak: It is important that we finish on time.", text: "Better: We must finish on time." },
+          { label: "Weak: There was a major delay caused by traffic.", text: "Better: Traffic caused a major delay." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "jargon",
+    title: "JARGON",
+    subsections: [
+      {
+        title: "Avoid Jargon in General Writing",
+        body: "Jargon is specialized vocabulary appropriate only within a field. Use plain language for general audiences.",
+        items: [
+          { label: "Jargon: We need to leverage our core competencies.", text: "Plain: We need to use our strengths." },
+          { label: "Jargon: The patient presented with acute myocardial infarction.", text: "Plain (for non-medical): The patient had a heart attack." },
+        ],
+      },
+      {
+        title: "When Jargon is Acceptable",
+        body: "Use technical terms when writing for a specialized audience who will understand them.",
+        items: [
+          { label: "In a medical journal: 'The patient was intubated and placed on mechanical ventilation.'" },
+          { label: "In a legal brief: 'The defendant waived his right to habeas corpus.'" },
+        ],
+      },
+      {
+        title: "Common Overused Phrases to Avoid",
+        bullets: [
+          "at this point in time → now",
+          "due to the fact that → because",
+          "in the event that → if",
+          "make a decision → decide",
+          "is in a position to → can",
+        ],
+      },
+    ],
+  },
+  {
+    id: "adjective-preposition",
+    title: "ADJECTIVE + PREPOSITION",
+    subsections: [
+      {
+        title: "Common Adjective + Preposition Combinations",
+        body: "These pairings are fixed — use the correct preposition with each adjective.",
+        items: [
+          { label: "Accustomed to: I am accustomed to waking up early." },
+          { label: "Addicted to: He became addicted to caffeine." },
+          { label: "Afraid of: She is afraid of heights." },
+          { label: "Angry at/with: He was angry at the situation / with his colleague." },
+          { label: "Aware of: Are you aware of the risks?" },
+          { label: "Capable of: She is capable of leading the team." },
+          { label: "Composed of: The committee is composed of five members." },
+          { label: "Concerned about: She is concerned about the results." },
+          { label: "Dedicated to: He is dedicated to his work." },
+          { label: "Dependent on: Children are dependent on their parents." },
+          { label: "Different from: This approach is different from the original plan." },
+          { label: "Disappointed in/with: She was disappointed in his performance." },
+          { label: "Familiar with: Are you familiar with this software?" },
+          { label: "Fond of: She is fond of classical music." },
+          { label: "Good at: He is good at solving problems." },
+          { label: "Guilty of: He was found guilty of fraud." },
+          { label: "Interested in: I am interested in learning Spanish." },
+          { label: "Nervous about: She is nervous about the interview." },
+          { label: "Proud of: They are proud of their achievement." },
+          { label: "Responsible for: She is responsible for the project." },
+          { label: "Similar to: This design is similar to the original." },
+          { label: "Tired of: He is tired of repeating himself." },
+        ],
+      },
+    ],
+  },
+  {
     id: "ellipses",
     title: "ELLIPSES",
     subsections: [
