@@ -39,8 +39,8 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
       {confirming && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "380px", width: "90%", textAlign: "center" }}>
-            <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "8px" }}>Delete entry?</p>
-            <p style={{ fontFamily: font, fontSize: "20px", fontWeight: 600, color: "var(--amber)", marginBottom: "28px" }}>"{row.fullName}"</p>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "8px" }}>Delete entry?</p>
+            <p style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--amber)", marginBottom: "28px" }}>"{row.fullName}"</p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
               <button onClick={() => setConfirming(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
               <button onClick={() => { setConfirming(false); onDelete(row.fullName); }} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "orange", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Delete</button>
@@ -52,7 +52,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
       {editing && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
-            <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Edit Entry</p>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Edit Entry</p>
             {([["Full Name", editName, setEditName], ["Nicknames", editNick, setEditNick]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
               <div key={label} style={{ marginBottom: "16px" }}>
                 <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>{label}</label>
@@ -68,8 +68,8 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
       )}
 
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
-        <td style={{ fontFamily: font, fontSize: "17px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.fullName}</td>
-        <td style={{ fontFamily: font, fontSize: "17px", color: "var(--text-secondary)", padding: "10px 0" }}>{row.nicknames}</td>
+        <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.fullName}</td>
+        <td style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", padding: "10px 0" }}>{row.nicknames}</td>
         <td style={{ textAlign: "right", padding: "10px 0" }}>
           <div style={{ display: "flex", gap: "18px", alignItems: "center", justifyContent: "flex-end" }}>
             <button
@@ -81,14 +81,14 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
             >{isFavorited ? "♥" : "♡"}</button>
             <button
               onClick={() => setConfirming(true)}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "17px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
               onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
               onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
               title="Delete entry"
             >✕</button>
             <button
               onClick={openEdit}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "17px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
               onMouseEnter={e => { e.currentTarget.style.color = "#a8e0f5"; e.currentTarget.style.transform = "scale(1.25)"; }}
               onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; e.currentTarget.style.transform = "scale(1)"; }}
               title="Edit entry"
@@ -114,8 +114,8 @@ function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFav
     <table style={{ width: "100%", borderCollapse: "collapse" }}>
       <thead>
         <tr>
-          <th style={{ fontFamily: font, fontSize: "17px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Full Name</th>
-          <th style={{ fontFamily: font, fontSize: "17px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Nicknames</th>
+          <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Full Name</th>
+          <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Nicknames</th>
           <th style={{ borderBottom: "1px solid var(--border)" }} />
         </tr>
       </thead>
@@ -175,7 +175,7 @@ export default function DiminutivesView() {
       {adding && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
-            <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Add Entry</p>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Add Entry</p>
             {([["Full Name", newName, setNewName], ["Nicknames", newNick, setNewNick]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
               <div key={label} style={{ marginBottom: "16px" }}>
                 <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>{label}</label>
@@ -217,8 +217,8 @@ export default function DiminutivesView() {
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  <th style={{ fontFamily: font, fontSize: "17px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Full Name</th>
-                  <th style={{ fontFamily: font, fontSize: "17px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Nicknames</th>
+                  <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Full Name</th>
+                  <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Nicknames</th>
                   <th style={{ borderBottom: "1px solid var(--border)" }} />
                 </tr>
               </thead>
@@ -233,7 +233,7 @@ export default function DiminutivesView() {
         <>
           <Table data={diminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} />
           <div style={{ marginTop: "48px", marginBottom: "20px", paddingBottom: "12px", borderBottom: "1px solid var(--border)" }}>
-            <span style={{ fontFamily: font, fontSize: "20px", fontWeight: 600, color: "var(--amber)", letterSpacing: "0.05em" }}>Surprising Diminutives</span>
+            <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--amber)", letterSpacing: "0.05em" }}>Surprising Diminutives</span>
           </div>
           <Table data={surprisingDiminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} />
         </>

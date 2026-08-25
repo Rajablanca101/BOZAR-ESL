@@ -41,7 +41,7 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }:
       {confirming && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "380px", width: "90%", textAlign: "center" }}>
-            <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "8px" }}>Delete this entry?</p>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "8px" }}>Delete this entry?</p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center", marginTop: "20px" }}>
               <button onClick={() => setConfirming(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
               <button onClick={() => { setConfirming(false); onDelete(); }} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "orange", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Delete</button>
@@ -53,7 +53,7 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }:
       {editing && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
-            <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Edit Entry</p>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Edit Entry</p>
             {([["✓ Correct", editCorrect, setEditCorrect], ["✗ Wrong", editWrong, setEditWrong], ["Note (optional)", editNote, setEditNote]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
               <div key={label} style={{ marginBottom: "16px" }}>
                 <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>{label}</label>
@@ -71,11 +71,11 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }:
       <div style={{ padding: "12px 0", borderBottom: "1px solid var(--border)", position: "relative", paddingRight: "104px" }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginBottom: "4px" }}>
           <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "#4caf50", textTransform: "uppercase", letterSpacing: "0.1em", flexShrink: 0 }}>✓</span>
-          <span style={{ fontFamily: font, fontSize: "19px", color: "var(--cream)", lineHeight: 1.5 }}>{item.correct}</span>
+          <span style={{ fontFamily: font, fontSize: "15px", color: "var(--cream)", lineHeight: 1.5 }}>{item.correct}</span>
         </div>
         <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginBottom: item.note ? "6px" : 0 }}>
           <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "#e05a5a", textTransform: "uppercase", letterSpacing: "0.1em", flexShrink: 0 }}>✗</span>
-          <span style={{ fontFamily: font, fontSize: "19px", color: "var(--text-secondary)", lineHeight: 1.5, fontStyle: "italic" }}>{item.wrong}</span>
+          <span style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", lineHeight: 1.5, fontStyle: "italic" }}>{item.wrong}</span>
         </div>
         {item.note && (
           <p style={{ fontFamily: font, fontSize: "16px", color: "#d4c5a9", fontStyle: "italic", lineHeight: 1.5, marginTop: "4px", paddingLeft: "22px" }}>{item.note}</p>
@@ -90,14 +90,14 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }:
           >{isFavorited ? "♥" : "♡"}</button>
           <button
             onClick={() => setConfirming(true)}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "17px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
             onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
             onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
             title="Delete entry"
           >✕</button>
           <button
             onClick={openEdit}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "17px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
             onMouseEnter={e => { e.currentTarget.style.color = "#a8e0f5"; e.currentTarget.style.transform = "scale(1.25)"; }}
             onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; e.currentTarget.style.transform = "scale(1)"; }}
             title="Edit entry"
@@ -149,7 +149,7 @@ export default function TrueFalseView() {
       {adding && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
-            <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Add Entry</p>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Add Entry</p>
             {([["✓ Correct", newCorrect, setNewCorrect], ["✗ Wrong", newWrong, setNewWrong], ["Note (optional)", newNote, setNewNote]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
               <div key={label} style={{ marginBottom: "16px" }}>
                 <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>{label}</label>
