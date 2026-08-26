@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AuthRedirect from "./components/AuthRedirect";
 
 export const metadata: Metadata = {
   title: "ESL — English Vocabulary",
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <AuthRedirect />
+        {children}
+      </body>
     </html>
   );
 }

@@ -11,7 +11,10 @@
       "Bash(npm run:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(find:*)",
+      "Bash(mkdir -p C:/Users/mos027/esl/app/auth/callback)",
+      "Bash(mkdir -p C:/Users/mos027/esl/app/reset-password)"
     ]
   }
 }
