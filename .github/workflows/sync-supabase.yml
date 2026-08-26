@@ -1,0 +1,51 @@
+name: Sync Supabase data to repo
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # runs nightly at 2am UTC
+  workflow_dispatch: # also allows manual trigger from GitHub UI
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch data from Supabase and update .ts files
+        env:
+          SUPABASE_URL: https://bahazugxprqalmglbaae.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          for section in words expressions phrases; do
+            echo "Fetching $section..."
+            response=$(curl -s \
+              -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              "$SUPABASE_URL/rest/v1/site_content?section=eq.$section&select=data")
+
+            data=$(echo "$response" | python3 -c "
+          import sys, json
+          rows = json.load(sys.stdin)
+          if rows and rows[0].get('data') is not None:
+              print(json.dumps(rows[0]['data'], indent=2, ensure_ascii=False))
+          ")
+
+            if [ -n "$data" ]; then
+              file="app/data/${section}Synced.json"
+              echo "$data" > "$file"
+              echo "Written $file"
+            fi
+          done
+
+      - name: Commit changes if any
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app/data/*.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: sync data from Supabase [skip ci]"
+            git push
+          fi
