@@ -14,12 +14,33 @@ type DisplayTopic =
   | (GrammarTopic & { _custom?: false; _content?: undefined })
   | { id: string; title: string; _custom: true; _content: string; verbs?: undefined; subsections?: undefined };
 
+function serializeTopicContent(topic: GrammarTopic): string {
+  if (topic.verbs) {
+    return topic.verbs.map(v => `${v.phrase}\n${v.example}`).join("\n\n");
+  }
+  if (topic.subsections) {
+    return topic.subsections.map(sub => {
+      const parts: string[] = [];
+      if (sub.title) parts.push(`## ${sub.title}`);
+      if (sub.body) parts.push(sub.body);
+      if (sub.items) parts.push(...sub.items.map(i => [i.label, i.text].filter(Boolean).join(" — ")));
+      if (sub.bullets) parts.push(...sub.bullets.map(b => `• ${b}`));
+      return parts.join("\n");
+    }).join("\n\n");
+  }
+  return "";
+}
+
 export default function GrammarView() {
   const [openTopic, setOpenTopic] = useState<string | null>(null);
   const [customNotes, setCustomNotes] = useState<CustomNote[]>([]);
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editContent, setEditContent] = useState("");
+  const [topicOverrides, setTopicOverrides] = useState<Record<string, { title: string; content: string }>>({});
 
   const toggle = (id: string) => {
     setOpenTopic(prev => prev === id ? null : id);
@@ -37,6 +58,35 @@ export default function GrammarView() {
   const deleteNote = (id: string) => {
     setCustomNotes(prev => prev.filter(n => n.id !== id));
     setOpenTopic(prev => prev === id ? null : prev);
+  };
+
+  const openEdit = (topic: DisplayTopic) => {
+    const override = topicOverrides[topic.id];
+    setEditTitle(override?.title ?? topic.title);
+    if (topic._custom) {
+      setEditContent(override?.content ?? topic._content);
+    } else {
+      setEditContent(override?.content ?? serializeTopicContent(topic as GrammarTopic));
+    }
+    setEditingId(topic.id);
+  };
+
+  const openSubEdit = (topicId: string, si: number, sub: { title?: string; body?: string; items?: { label?: string; text?: string }[]; bullets?: string[] }) => {
+    const key = `${topicId}-sub-${si}`;
+    const override = topicOverrides[key];
+    setEditTitle(override?.title ?? sub.title ?? "");
+    const parts: string[] = [];
+    if (sub.body) parts.push(sub.body);
+    if (sub.items) parts.push(...sub.items.map(i => [i.label, i.text].filter(Boolean).join(" — ")));
+    if (sub.bullets) parts.push(...sub.bullets.map(b => `• ${b}`));
+    setEditContent(override?.content ?? parts.join("\n"));
+    setEditingId(key);
+  };
+
+  const saveEdit = () => {
+    if (!editingId) return;
+    setTopicOverrides(prev => ({ ...prev, [editingId]: { title: editTitle, content: editContent } }));
+    setEditingId(null);
   };
 
   const allTopics: DisplayTopic[] = [
@@ -76,6 +126,27 @@ export default function GrammarView() {
         </div>
       )}
 
+      {/* Edit modal */}
+      {editingId && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "560px", width: "90%" }}>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Edit Section</p>
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Title</label>
+              <input value={editTitle} onChange={e => setEditTitle(e.target.value)} style={{ width: "100%", fontFamily: font, fontSize: "15px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box" }} />
+            </div>
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Content</label>
+              <textarea value={editContent} onChange={e => setEditContent(e.target.value)} rows={10} style={{ width: "100%", fontFamily: font, fontSize: "14px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box", resize: "vertical" }} />
+            </div>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
+              <button onClick={() => setEditingId(null)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={saveEdit} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Save</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
         <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", textTransform: "uppercase", letterSpacing: "0.08em" }}>GRAMMAR</span>
@@ -102,13 +173,20 @@ export default function GrammarView() {
                   onClick={() => toggle(topic.id)}
                   style={{ flex: 1, display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
                 >
-                  <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: isOpen ? "#d4c5a9" : "#d4c5a9", letterSpacing: "0.04em" }}>{topic.title}</span>
+                  <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
+                <button
+                  onClick={() => openEdit(topic)}
+                  style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "14px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+                  onMouseEnter={e => { e.currentTarget.style.color = "#a8e0f5"; (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+                  title="Edit section"
+                >✎</button>
                 {isCustom && (
                   <button
                     onClick={() => deleteNote(topic.id)}
-                    style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "18px", padding: "4px 8px", marginLeft: "8px", lineHeight: 1, transition: "color 0.2s" }}
+                    style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "18px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s" }}
                     onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
                     onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}
                     title="Delete note"
@@ -119,7 +197,9 @@ export default function GrammarView() {
               {/* Content when open */}
               {isOpen && (
                 <div style={{ paddingLeft: "16px", paddingBottom: "20px" }}>
-                  {isCustom ? (
+                  {topicOverrides[topic.id] ? (
+                    <pre style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0 }}>{topicOverrides[topic.id].content}</pre>
+                  ) : isCustom ? (
                     <pre style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0 }}>{topic._content}</pre>
                   ) : topic.id === "to-verb" && topic.verbs ? (
                     <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "4px" }}>
@@ -140,41 +220,63 @@ export default function GrammarView() {
                     </table>
                   ) : topic.subsections ? (
                     <div style={{ display: "grid", gap: "18px", marginTop: "8px" }}>
-                      {topic.subsections.map((sub, si) => (
+                      {topic.subsections.map((sub, si) => {
+                        const subKey = `${topic.id}-sub-${si}`;
+                        const subOverride = topicOverrides[subKey];
+                        return (
                         <div key={si}>
-                          {sub.title && (
-                            <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", marginBottom: "6px", letterSpacing: "0.03em" }}>{sub.title.charAt(0).toUpperCase() + sub.title.slice(1).toLowerCase()}</div>
-                          )}
-                          {sub.body && (
-                            <p style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", margin: "0 0 8px 0", fontStyle: "italic" }}>{sub.body}</p>
-                          )}
-                          {sub.items && sub.items.length > 0 && (
-                            <div style={{ display: "grid", gap: "6px" }}>
-                              {sub.items.map((item, ii) => (
-                                <div key={ii} style={{ paddingLeft: "12px", borderLeft: "2px solid rgba(126,200,227,0.2)" }}>
-                                  {item.label && (
-                                    <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 400, color: "#d4c5a9", fontStyle: "italic" }}>"{item.label}"</div>
-                                  )}
-                                  {item.text && (
-                                    <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", fontStyle: "italic", marginTop: item.label ? "2px" : "0" }}>{item.text}</div>
-                                  )}
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                            {(sub.title || subOverride?.title) && (
+                              <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", letterSpacing: "0.03em" }}>
+                                {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
+                              </div>
+                            )}
+                            <button
+                              onClick={() => openSubEdit(topic.id, si, sub)}
+                              style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, opacity: 0.6, transition: "opacity 0.2s, transform 0.15s" }}
+                              onMouseEnter={e => { e.currentTarget.style.opacity = "1"; (e.currentTarget as HTMLElement).style.transform = "scale(1.2)"; }}
+                              onMouseLeave={e => { e.currentTarget.style.opacity = "0.6"; (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+                              title="Edit subsection"
+                            >✎</button>
+                          </div>
+                          {subOverride ? (
+                            <pre style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0 }}>{subOverride.content}</pre>
+                          ) : (
+                            <>
+                              {sub.body && (
+                                <p style={{ fontFamily: font, fontSize: "15px", color: "var(--text-secondary)", margin: "0 0 8px 0", fontStyle: "italic" }}>{sub.body}</p>
+                              )}
+                              {sub.items && sub.items.length > 0 && (
+                                <div style={{ display: "grid", gap: "6px" }}>
+                                  {sub.items.map((item, ii) => (
+                                    <div key={ii} style={{ paddingLeft: "12px", borderLeft: "2px solid rgba(126,200,227,0.2)" }}>
+                                      {item.label && (
+                                        <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 400, color: "#d4c5a9", fontStyle: "italic" }}>"{item.label}"</div>
+                                      )}
+                                      {item.text && (
+                                        <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", fontStyle: "italic", marginTop: item.label ? "2px" : "0" }}>{item.text}</div>
+                                      )}
+                                    </div>
+                                  ))}
                                 </div>
-                              ))}
-                            </div>
-                          )}
-                          {sub.bullets && sub.bullets.length > 0 && (
-                            <ul style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
-                              {sub.bullets.map((b, bi) => (
-                                <li key={bi} style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", marginBottom: "4px" }}>{b}</li>
-                              ))}
-                            </ul>
+                              )}
+                              {sub.bullets && sub.bullets.length > 0 && (
+                                <ul style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
+                                  {sub.bullets.map((b, bi) => (
+                                    <li key={bi} style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", marginBottom: "4px" }}>{b}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   ) : null}
                 </div>
               )}
+
             </div>
           );
         })}
