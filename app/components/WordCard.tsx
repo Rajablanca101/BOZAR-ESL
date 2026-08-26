@@ -18,7 +18,11 @@ function useArabicTranslation(word: string): string {
     fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`)
       .then(r => r.json())
       .then(data => {
-        const t = extractArabic(data?.responseData?.translatedText ?? "");
+        const candidates = [
+          data?.responseData?.translatedText ?? "",
+          ...((data?.matches ?? []) as { translation: string }[]).map(m => m.translation),
+        ];
+        const t = candidates.map(extractArabic).find(s => s.length > 0) ?? "";
         if (!cancelled && t) {
           setTranslation(t);
           try { localStorage.setItem(cacheKey, t); } catch {}
