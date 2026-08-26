@@ -7,14 +7,18 @@ function useArabicTranslation(word: string): string {
   const [translation, setTranslation] = useState<string>("");
 
   useEffect(() => {
-    const cached = (() => { try { return (localStorage.getItem(cacheKey) ?? "").split(/\s+/)[0]; } catch { return ""; } })();
+    const extractArabic = (raw: string) => {
+      const word = raw.split(/[\s,،;]+/).find(w => /[\u0600-\u06FF]/.test(w) && !/[a-zA-Z]/.test(w));
+      return word ? word.replace(/[^\u0600-\u06FF]/g, "") : "";
+    };
+    const cached = (() => { try { return extractArabic(localStorage.getItem(cacheKey) ?? ""); } catch { return ""; } })();
     if (cached) { setTranslation(cached); return; }
     if (translation) return;
     let cancelled = false;
     fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`)
       .then(r => r.json())
       .then(data => {
-        const t = (data?.responseData?.translatedText ?? "").split(/\s+/)[0];
+        const t = extractArabic(data?.responseData?.translatedText ?? "");
         if (!cancelled && t) {
           setTranslation(t);
           try { localStorage.setItem(cacheKey, t); } catch {}
