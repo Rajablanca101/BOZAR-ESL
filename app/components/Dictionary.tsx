@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import { getWordsByLetter, getAvailableLetters, eslWords, Word } from "../data/words";
 import WordCard from "./WordCard";
 import DiminutivesView from "./DiminutivesView";
@@ -13,7 +14,10 @@ const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
 export default function Dictionary() {
   const [activeLetter, setActiveLetter] = useState("A");
-  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [favArr, setFavArr] = useLocalStorage<string[]>("dict_favorites", []);
+  const favorites = new Set(favArr);
+  const setFavorites = (fn: (prev: Set<string>) => Set<string>) =>
+    setFavArr(prev => [...fn(new Set(prev))]);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const toggleSection = (name: string) => setActiveSection(prev => prev === name ? null : name);
   const vocabOpen = activeSection === "vocab";
@@ -25,9 +29,12 @@ export default function Dictionary() {
   const phrasesOpen2 = activeSection === "phrases";
   const isExpressions = activeLetter === "EXPRESSIONS";
   const isGrammar = activeLetter === "GRAMMAR";
-  const [deleted, setDeleted] = useState<Set<string>>(new Set());
-  const [editedWords, setEditedWords] = useState<Record<string, Word>>({});
-  const [addedWords, setAddedWords] = useState<Word[]>([]);
+  const [deletedArr, setDeletedArr] = useLocalStorage<string[]>("dict_deleted", []);
+  const deleted = new Set(deletedArr);
+  const setDeleted = (fn: (prev: Set<string>) => Set<string>) =>
+    setDeletedArr(prev => [...fn(new Set(prev))]);
+  const [editedWords, setEditedWords] = useLocalStorage<Record<string, Word>>("dict_edited", {});
+  const [addedWords, setAddedWords] = useLocalStorage<Word[]>("dict_added", []);
   const [addingWord, setAddingWord] = useState(false);
   const [newWord, setNewWord] = useState("");
   const [newDef, setNewDef] = useState("");

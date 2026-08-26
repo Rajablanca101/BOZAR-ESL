@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { expressions, expressionSections, Expression } from "../data/expressionsData";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -94,10 +95,18 @@ function ExpressionRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }
 }
 
 export default function ExpressionsView() {
-  const [deleted, setDeleted] = useState<Set<number>>(new Set());
-  const [edited, setEdited] = useState<Record<number, Expression>>({});
-  const [added, setAdded] = useState<Expression[]>([]);
-  const [favorites, setFavorites] = useState<Set<number>>(new Set());
+  const [deletedArr, setDeletedArr] = useLocalStorage<number[]>("expr_deleted", []);
+  const deleted = new Set(deletedArr);
+  const setDeleted = (fn: (prev: Set<number>) => Set<number>) =>
+    setDeletedArr(prev => [...fn(new Set(prev))]);
+
+  const [edited, setEdited] = useLocalStorage<Record<number, Expression>>("expr_edited", {});
+  const [added, setAdded] = useLocalStorage<Expression[]>("expr_added", []);
+
+  const [favArr, setFavArr] = useLocalStorage<number[]>("expr_favorites", []);
+  const favorites = new Set(favArr);
+  const setFavorites = (fn: (prev: Set<number>) => Set<number>) =>
+    setFavArr(prev => [...fn(new Set(prev))]);
   const [showFavorites, setShowFavorites] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newPhrase, setNewPhrase] = useState("");
