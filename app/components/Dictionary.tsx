@@ -64,7 +64,7 @@ export default function Dictionary() {
 
   const saveNewWord = () => {
     if (!newWord.trim()) return;
-    setAddedWords(prev => [...prev, { word: newWord.trim(), definition: newDef.trim(), example: newEx.trim(), phonetic: "", partOfSpeech: "", letter: newWord.trim()[0]?.toUpperCase() ?? "" }]);
+    setAddedWords(prev => [...prev, { word: newWord.trim(), definition: newDef.trim(), example: newEx.trim(), phonetic: "", partOfSpeech: "", letter: newWord.trim()[0]?.toUpperCase() ?? "", arabic: "" }]);
     setNewWord(""); setNewDef(""); setNewEx("");
     setAddingWord(false);
   };

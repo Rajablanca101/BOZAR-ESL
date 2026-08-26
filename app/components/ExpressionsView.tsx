@@ -207,7 +207,7 @@ export default function ExpressionsView() {
                   <div key={section.title}>
                     <button
                       onClick={() => toggleSection(section.title)}
-                      style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "12px", marginBottom: isOpen ? "12px" : "0", paddingBottom: "8px", borderBottom: "2px solid var(--amber)", background: "none", border: "none", borderBottom: "2px solid var(--amber)", cursor: "pointer", textAlign: "left", padding: "8px 0" }}
+                      style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "12px", marginBottom: isOpen ? "12px" : "0", padding: "8px 0", borderBottom: "2px solid var(--amber)", background: "none", border: "none", cursor: "pointer", textAlign: "left" }}
                     >
                       <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "var(--amber)", textTransform: "uppercase", letterSpacing: "0.12em" }}>
                         {section.title}
