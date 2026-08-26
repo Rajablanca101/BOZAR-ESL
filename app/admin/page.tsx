@@ -33,6 +33,46 @@ const btnStyle = (primary = false): React.CSSProperties => ({
   fontWeight: primary ? 600 : 400,
 });
 
+function LoginForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const login = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setError(error.message);
+      setLoading(false);
+    } else {
+      window.location.reload();
+    }
+  };
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "var(--navy)" }}>
+      <form onSubmit={login} style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "6px", padding: "40px 48px", width: "340px" }}>
+        <div style={{ fontFamily: font, fontSize: "22px", fontWeight: 700, color: "var(--amber)", marginBottom: "28px", letterSpacing: "0.06em" }}>Admin Login</div>
+        <div style={{ marginBottom: "16px" }}>
+          <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Email</label>
+          <input type="email" value={email} onChange={e => setEmail(e.target.value)} required style={{ width: "100%", fontFamily: font, fontSize: "15px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box" }} />
+        </div>
+        <div style={{ marginBottom: "24px" }}>
+          <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Password</label>
+          <input type="password" value={password} onChange={e => setPassword(e.target.value)} required style={{ width: "100%", fontFamily: font, fontSize: "15px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box" }} />
+        </div>
+        {error && <div style={{ fontFamily: font, fontSize: "13px", color: "#ff7070", marginBottom: "16px" }}>{error}</div>}
+        <button type="submit" disabled={loading} style={{ width: "100%", fontFamily: font, fontSize: "15px", fontWeight: 600, padding: "10px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1 }}>
+          {loading ? "Signing in..." : "Sign In"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -210,12 +250,17 @@ export default function AdminPage() {
     );
   }
 
-  if (!userEmail || userEmail !== ADMIN_EMAIL) {
+  if (!userEmail) {
+    return <LoginForm />;
+  }
+
+  if (userEmail !== ADMIN_EMAIL) {
     return (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", background: "var(--navy)" }}>
         <div style={{ textAlign: "center" }}>
           <div style={{ fontFamily: font, fontSize: "32px", fontWeight: 700, color: "var(--amber)", marginBottom: "12px" }}>Access Denied</div>
-          <div style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)" }}>You must be logged in as an admin to view this page.</div>
+          <div style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)", marginBottom: "20px" }}>Logged in as {userEmail} — not the admin account.</div>
+          <button onClick={() => supabase.auth.signOut().then(() => window.location.reload())} style={btnStyle(false)}>Sign out</button>
         </div>
       </div>
     );
