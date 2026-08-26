@@ -110,14 +110,10 @@ export default function ExpressionsView() {
   const [showFavorites, setShowFavorites] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newPhrase, setNewPhrase] = useState("");
-  const [openSections, setOpenSections] = useState<Set<string>>(new Set());
+  const [openSection, setOpenSection] = useState<string | null>(null);
 
   const toggleSection = (title: string) =>
-    setOpenSections(prev => {
-      const next = new Set(prev);
-      next.has(title) ? next.delete(title) : next.add(title);
-      return next;
-    });
+    setOpenSection(prev => prev === title ? null : title);
 
   const onDelete = (i: number) => {
     setDeleted(prev => new Set(prev).add(i));
@@ -211,7 +207,7 @@ export default function ExpressionsView() {
                   .filter(({ i }) => !deleted.has(i))
                   .map(({ i }) => ({ item: edited[i] ?? allExpressions[i], i }));
                 if (sectionItems.length === 0) return null;
-                const isOpen = openSections.has(section.title);
+                const isOpen = openSection === section.title;
                 return (
                   <div key={section.title}>
                     <button
@@ -245,7 +241,7 @@ export default function ExpressionsView() {
                 .filter(({ i }) => !deleted.has(i))
                 .map(({ i }) => ({ item: edited[i] ?? allExpressions[i], i }));
               if (addedItems.length === 0) return null;
-              const addedOpen = openSections.has("My Additions");
+              const addedOpen = openSection === "My Additions";
               return (
                 <div key="my-additions">
                   <button

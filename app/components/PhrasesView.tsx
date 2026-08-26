@@ -103,7 +103,7 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit }: 
   );
 }
 
-function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite }: {
+function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, isOpen, onToggle }: {
   verb: string;
   phrases: Phrase[];
   deleted: Set<string>;
@@ -112,14 +112,16 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
   onDelete: (p: string) => void;
   onEdit: (original: string, updates: { phrase: string; definition: string; example: string }) => void;
   onToggleFavorite: (p: string) => void;
+  isOpen: boolean;
+  onToggle: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const open = isOpen;
   const visible = phrases.filter(p => !deleted.has(p.phrase)).map(p => edited[p.phrase] ?? p);
   if (visible.length === 0) return null;
   return (
     <div style={{ marginBottom: "4px" }}>
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={onToggle}
         style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", gap: "8px", padding: "10px 0", background: "transparent", border: "none", borderBottom: "2px solid var(--border)", cursor: "pointer" }}
       >
         <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 700, color: open ? "#90ee90" : "#d4c5a9" }}>{verb}</span>
@@ -148,6 +150,7 @@ export default function PhrasesView() {
   const [added, setAdded] = useState<{ verb: string; phrase: Phrase }[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [showFavorites, setShowFavorites] = useState(false);
+  const [openVerb, setOpenVerb] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [newVerb, setNewVerb] = useState("");
   const [newPhrase, setNewPhrase] = useState("");
@@ -252,6 +255,8 @@ export default function PhrasesView() {
             onDelete={onDelete}
             onEdit={onEdit}
             onToggleFavorite={onToggleFavorite}
+            isOpen={openVerb === group.verb}
+            onToggle={() => setOpenVerb(prev => prev === group.verb ? null : group.verb)}
           />
         ))
       )}
