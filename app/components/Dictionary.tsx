@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { getWordsByLetter, getAvailableLetters, eslWords, Word } from "../data/words";
+import { getAvailableLetters, eslWords, Word } from "../data/words";
 import WordCard from "./WordCard";
 import DiminutivesView from "./DiminutivesView";
 import PhrasesView from "./PhrasesView";
@@ -16,6 +16,7 @@ import { loadUserData, saveUserData } from "../lib/sync";
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
 export default function Dictionary() {
+  const [baseWords, setBaseWords] = useState(eslWords);
   const [activeLetter, setActiveLetter] = useState("A");
   const [favArr, setFavArr] = useLocalStorage<string[]>("dict_favorites", []);
   const favorites = new Set(favArr);
@@ -41,6 +42,14 @@ export default function Dictionary() {
   // Supabase sync
   const syncDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstMount = useRef(true);
+
+  // On mount: fetch global content from API
+  useEffect(() => {
+    fetch("/api/content/words")
+      .then(r => r.json())
+      .then(json => { if (json.data) setBaseWords(json.data); })
+      .catch(() => {});
+  }, []);
 
   // On mount and on auth change: load from Supabase if logged in
   useEffect(() => {
@@ -80,7 +89,7 @@ export default function Dictionary() {
 
   const editWord = (original: string, updates: { word: string; definition: string; example: string }) => {
     setEditedWords(prev => {
-      const existing = prev[original] ?? eslWords.find(w => w.word === original) ?? addedWords.find(w => w.word === original);
+      const existing = prev[original] ?? baseWords.find(w => w.word === original) ?? addedWords.find(w => w.word === original);
       return { ...prev, [original]: { ...(existing as Word), ...updates } };
     });
   };
@@ -114,8 +123,8 @@ export default function Dictionary() {
   };
 
   const addedForLetter = addedWords.filter(w => !deleted.has(w.word) && w.word[0]?.toUpperCase() === activeLetter);
-  const favoriteWords: Word[] = applyEdits([...eslWords, ...addedWords].filter(w => favorites.has(w.word) && !deleted.has(w.word)));
-  const words = applyEdits(isFavorites ? favoriteWords : [...getWordsByLetter(activeLetter).filter(w => !deleted.has(w.word)), ...addedForLetter]);
+  const favoriteWords: Word[] = applyEdits([...baseWords, ...addedWords].filter(w => favorites.has(w.word) && !deleted.has(w.word)));
+  const words = applyEdits(isFavorites ? favoriteWords : [...baseWords.filter(w => w.letter?.toUpperCase() === activeLetter && !deleted.has(w.word)), ...addedForLetter]);
 
   const navBtn = (label: string, key: string, count: number) => {
     const isActive = activeLetter === key;
@@ -213,7 +222,7 @@ export default function Dictionary() {
               {navBtn("Favorites", "FAVORITES", favorites.size)}
               <div style={{ height: "1px", background: "var(--border)", margin: "8px 24px" }} />
               {availableLetters.map((letter) =>
-                navBtn(letter, letter, getWordsByLetter(letter).filter(w => !deleted.has(w.word)).length)
+                navBtn(letter, letter, baseWords.filter(w => w.letter?.toUpperCase() === letter && !deleted.has(w.word)).length)
               )}
             </>
           )}
@@ -281,7 +290,7 @@ export default function Dictionary() {
           fontStyle: "italic",
           letterSpacing: "0.05em",
         }}>
-          {availableLetters.length} letters · {eslWords.length} words
+          {availableLetters.length} letters · {baseWords.length} words
         </div>
       </aside>
 

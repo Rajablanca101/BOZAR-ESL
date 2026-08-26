@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { expressions, expressionSections, Expression } from "../data/expressionsData";
+import { useState, useEffect } from "react";
+import { expressionSections, Expression, ExpressionSection } from "../data/expressionsData";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
@@ -95,6 +95,16 @@ function ExpressionRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }
 }
 
 export default function ExpressionsView() {
+  const [baseSections, setBaseSections] = useState<ExpressionSection[]>(expressionSections);
+  const baseExpressions = baseSections.flatMap(s => s.phrases);
+
+  useEffect(() => {
+    fetch("/api/content/expressions")
+      .then(r => r.json())
+      .then(json => { if (json.data) setBaseSections(json.data); })
+      .catch(() => {});
+  }, []);
+
   const [deletedArr, setDeletedArr] = useLocalStorage<number[]>("expr_deleted", []);
   const deleted = new Set(deletedArr);
   const setDeleted = (fn: (prev: Set<number>) => Set<number>) =>
@@ -119,7 +129,7 @@ export default function ExpressionsView() {
     setDeleted(prev => new Set(prev).add(i));
     setFavorites(prev => { const next = new Set(prev); next.delete(i); return next; });
   };
-  const allExpressions = [...expressions, ...added];
+  const allExpressions = [...baseExpressions, ...added];
   const onEdit = (i: number, updates: { phrase: string }) => {
     setEdited(prev => ({ ...prev, [i]: { ...allExpressions[i], ...updates } }));
   };
@@ -199,7 +209,7 @@ export default function ExpressionsView() {
           <>
             {(() => {
               let offset = 0;
-              return expressionSections.map((section) => {
+              return baseSections.map((section) => {
                 const sectionStart = offset;
                 offset += section.phrases.length;
                 const sectionItems = section.phrases
@@ -235,7 +245,7 @@ export default function ExpressionsView() {
               });
             })()}
             {added.length > 0 && (() => {
-              const addedStart = expressions.length;
+              const addedStart = baseExpressions.length;
               const addedItems = added
                 .map((_, j) => ({ i: addedStart + j }))
                 .filter(({ i }) => !deleted.has(i))
