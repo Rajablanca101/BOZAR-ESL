@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { getWordsByLetter, getAvailableLetters, eslWords, Word } from "../data/words";
 import WordCard from "./WordCard";
@@ -9,6 +9,9 @@ import TrueFalseView from "./TrueFalseView";
 import ExpressionsView from "./ExpressionsView";
 import GrammarView from "./GrammarView";
 import HomophonesView from "./HomophonesView";
+import AuthWidget from "./AuthWidget";
+import { supabase } from "../lib/supabase";
+import { loadUserData, saveUserData } from "../lib/sync";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -35,6 +38,40 @@ export default function Dictionary() {
     setDeletedArr(prev => [...fn(new Set(prev))]);
   const [editedWords, setEditedWords] = useLocalStorage<Record<string, Word>>("dict_edited", {});
   const [addedWords, setAddedWords] = useLocalStorage<Word[]>("dict_added", []);
+  // Supabase sync
+  const syncDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFirstMount = useRef(true);
+
+  // On mount and on auth change: load from Supabase if logged in
+  useEffect(() => {
+    const syncFromSupabase = async () => {
+      const userData = await loadUserData();
+      if (!userData) return;
+      setFavArr(userData.favorites);
+      setDeletedArr(userData.deleted);
+      setEditedWords(userData.edited);
+      setAddedWords(userData.added_words);
+    };
+
+    syncFromSupabase();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) syncFromSupabase();
+    });
+    return () => subscription.unsubscribe();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Debounced save to Supabase on any data change
+  useEffect(() => {
+    if (isFirstMount.current) { isFirstMount.current = false; return; }
+    if (syncDebounce.current) clearTimeout(syncDebounce.current);
+    syncDebounce.current = setTimeout(() => {
+      saveUserData({ favorites: favArr, deleted: deletedArr, edited: editedWords, added_words: addedWords });
+    }, 1000);
+    return () => { if (syncDebounce.current) clearTimeout(syncDebounce.current); };
+  }, [favArr, deletedArr, editedWords, addedWords]);
+
   const [addingWord, setAddingWord] = useState(false);
   const [newWord, setNewWord] = useState("");
   const [newDef, setNewDef] = useState("");
@@ -124,6 +161,7 @@ export default function Dictionary() {
 
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
+      <AuthWidget />
       {/* Sidebar */}
       <aside style={{
         width: "var(--sidebar-width)",

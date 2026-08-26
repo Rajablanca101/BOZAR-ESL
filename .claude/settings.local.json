@@ -5,7 +5,10 @@
       "Bash(python3:*)",
       "Bash(npx tsc:*)",
       "Bash(node -e ':*)",
-      "Bash(node --input-type=module)"
+      "Bash(node --input-type=module)",
+      "Bash(npm install:*)",
+      "Bash(git merge:*)",
+      "Bash(npm run:*)"
     ]
   }
 }
