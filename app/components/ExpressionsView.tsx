@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { expressions, Expression } from "../data/expressionsData";
+import { expressions, expressionSections, Expression } from "../data/expressionsData";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -166,18 +166,79 @@ export default function ExpressionsView() {
       </button>
 
       <div>
-        {displayed.map(({ item, i }) => (
-          <ExpressionRow
-            key={i}
-            item={item}
-            isFavorited={favorites.has(i)}
-            onToggleFavorite={() => onToggleFavorite(i)}
-            onDelete={() => onDelete(i)}
-            onEdit={(updates) => onEdit(i, updates)}
-          />
-        ))}
-        {showFavorites && favoriteItems.length === 0 && (
-          <p style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)", fontStyle: "italic", paddingTop: "12px" }}>No favorites yet.</p>
+        {showFavorites ? (
+          <>
+            {favoriteItems.map(({ item, i }) => (
+              <ExpressionRow
+                key={i}
+                item={item}
+                isFavorited={favorites.has(i)}
+                onToggleFavorite={() => onToggleFavorite(i)}
+                onDelete={() => onDelete(i)}
+                onEdit={(updates) => onEdit(i, updates)}
+              />
+            ))}
+            {favoriteItems.length === 0 && (
+              <p style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)", fontStyle: "italic", paddingTop: "12px" }}>No favorites yet.</p>
+            )}
+          </>
+        ) : (
+          <>
+            {(() => {
+              let offset = 0;
+              return expressionSections.map((section) => {
+                const sectionStart = offset;
+                offset += section.phrases.length;
+                const sectionItems = section.phrases
+                  .map((_, j) => ({ i: sectionStart + j }))
+                  .filter(({ i }) => !deleted.has(i))
+                  .map(({ i }) => ({ item: edited[i] ?? allExpressions[i], i }));
+                if (sectionItems.length === 0) return null;
+                return (
+                  <div key={section.title}>
+                    <div style={{ marginTop: "32px", marginBottom: "12px", paddingBottom: "8px", borderBottom: "2px solid var(--amber)", fontFamily: font, fontSize: "13px", fontWeight: 700, color: "var(--amber)", textTransform: "uppercase", letterSpacing: "0.12em" }}>
+                      {section.title}
+                    </div>
+                    {sectionItems.map(({ item, i }) => (
+                      <ExpressionRow
+                        key={i}
+                        item={item}
+                        isFavorited={favorites.has(i)}
+                        onToggleFavorite={() => onToggleFavorite(i)}
+                        onDelete={() => onDelete(i)}
+                        onEdit={(updates) => onEdit(i, updates)}
+                      />
+                    ))}
+                  </div>
+                );
+              });
+            })()}
+            {added.length > 0 && (() => {
+              const addedStart = expressions.length;
+              const addedItems = added
+                .map((_, j) => ({ i: addedStart + j }))
+                .filter(({ i }) => !deleted.has(i))
+                .map(({ i }) => ({ item: edited[i] ?? allExpressions[i], i }));
+              if (addedItems.length === 0) return null;
+              return (
+                <div key="my-additions">
+                  <div style={{ marginTop: "32px", marginBottom: "12px", paddingBottom: "8px", borderBottom: "2px solid var(--amber)", fontFamily: font, fontSize: "13px", fontWeight: 700, color: "var(--amber)", textTransform: "uppercase", letterSpacing: "0.12em" }}>
+                    My Additions
+                  </div>
+                  {addedItems.map(({ item, i }) => (
+                    <ExpressionRow
+                      key={i}
+                      item={item}
+                      isFavorited={favorites.has(i)}
+                      onToggleFavorite={() => onToggleFavorite(i)}
+                      onDelete={() => onDelete(i)}
+                      onEdit={(updates) => onEdit(i, updates)}
+                    />
+                  ))}
+                </div>
+              );
+            })()}
+          </>
         )}
       </div>
     </section>
