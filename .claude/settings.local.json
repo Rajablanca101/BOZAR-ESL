@@ -8,7 +8,10 @@
       "Bash(node --input-type=module)",
       "Bash(npm install:*)",
       "Bash(git merge:*)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ]
   }
 }
