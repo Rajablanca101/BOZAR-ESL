@@ -691,6 +691,53 @@ export const eslWords: Word[] = [
   // W
   { word: "Wore off", phonetic: "", partOfSpeech: "phrasal verb", definition: "Gradually stopped having an effect.", example: "The excitement of the new job wore off after a few months.", letter: "W", arabic: "تلاشى / زال تأثيره" },
   { word: "Worrisome", phonetic: "", partOfSpeech: "adjective", definition: "Causing anxiety or concern.", example: "The doctor found a worrisome pattern in the test results.", letter: "W", arabic: "مُقلق" },
+
+  // A
+  { word: "Accustom", phonetic: "", partOfSpeech: "verb", definition: "To make someone familiar with something through regular exposure or practice.", example: "It takes time to accustom yourself to a new work environment.", letter: "A", arabic: "يُعوِّد / يألف" },
+
+  // C
+  { word: "Carcinogen", phonetic: "", partOfSpeech: "noun", definition: "A substance or agent that is capable of causing cancer.", example: "Tobacco smoke contains multiple carcinogens that damage lung tissue.", letter: "C", arabic: "مُسرطن" },
+  { word: "Caret", phonetic: "", partOfSpeech: "noun", definition: "A symbol (^) used in writing or editing to show where something should be inserted.", example: "She used a caret to show where the missing word should go.", letter: "C", arabic: "علامة الإدراج ^" },
+  { word: "Chevrons", phonetic: "", partOfSpeech: "noun", definition: "V-shaped patterns or markings used as symbols, badges, or decorations.", example: "The soldier's rank was shown by three chevrons on his sleeve.", letter: "C", arabic: "أشكال مثلثية / شوارب الرتبة" },
+  { word: "Condescend", phonetic: "", partOfSpeech: "verb", definition: "To speak or behave toward someone as if you are superior to them.", example: "Don't condescend to your students — treat them with respect.", letter: "C", arabic: "يتعالى / يتكبّر" },
+  { word: "Constraint", phonetic: "", partOfSpeech: "noun", definition: "A limitation or restriction placed on something.", example: "Time was the biggest constraint for the project team.", letter: "C", arabic: "قيد / تقييد" },
+  { word: "Conversely", phonetic: "", partOfSpeech: "adverb", definition: "Introducing a statement that contrasts with or reverses what was said before.", example: "He is very quiet at home; conversely, he is quite loud at parties.", letter: "C", arabic: "على النقيض / وعلى العكس" },
+
+  // D
+  { word: "Digitized", phonetic: "", partOfSpeech: "verb", definition: "Converted information or content into a digital format.", example: "The library digitized thousands of old books to preserve them online.", letter: "D", arabic: "رقمَن / حوَّل إلى رقمي" },
+  { word: "Disintegrated", phonetic: "", partOfSpeech: "verb", definition: "Broke apart into many small pieces; fell apart completely.", example: "The old bridge disintegrated after years of neglect.", letter: "D", arabic: "تفكَّك / تهالك" },
+
+  // E
+  { word: "ESL", phonetic: "", partOfSpeech: "noun", definition: "Abbreviation for English as a Second Language — the study of English by non-native speakers.", example: "She enrolled in an ESL class to improve her English skills.", letter: "E", arabic: "الإنجليزية كلغة ثانية" },
+  { word: "Excavator", phonetic: "", partOfSpeech: "noun", definition: "A large machine used for digging and moving large amounts of earth.", example: "The excavator dug a deep trench to lay the water pipes.", letter: "E", arabic: "حفّارة" },
+
+  // F
+  { word: "Finite", phonetic: "", partOfSpeech: "adjective", definition: "Having limits or bounds; not infinite.", example: "Our time and resources are finite, so we must plan carefully.", letter: "F", arabic: "محدود / متناهٍ" },
+
+  // G
+  { word: "Groundbreaking", phonetic: "", partOfSpeech: "adjective", definition: "Innovative and introducing new ideas or methods that change the way something is done.", example: "The scientist made a groundbreaking discovery that changed medicine forever.", letter: "G", arabic: "رائد / ثوري" },
+
+  // H
+  { word: "Hiccup", phonetic: "", partOfSpeech: "noun", definition: "A minor interruption, setback, or problem; also the involuntary sound made when the diaphragm contracts.", example: "There was a small hiccup in the plan, but they quickly fixed it.", letter: "H", arabic: "عُقبة بسيطة / فواق" },
+
+  // I
+  { word: "Inescapable", phonetic: "", partOfSpeech: "adjective", definition: "Unable to be avoided, denied, or ignored.", example: "The inescapable truth was that they had run out of options.", letter: "I", arabic: "لا مفرّ منه / حتمي" },
+  { word: "Insubordinate", phonetic: "", partOfSpeech: "adjective", definition: "Refusing to obey authority or follow orders; defiant.", example: "The soldier was disciplined for being insubordinate to his officer.", letter: "I", arabic: "عاصٍ / متمرد على السلطة" },
+
+  // J
+  { word: "Juxtaposition", phonetic: "", partOfSpeech: "noun", definition: "The act of placing two contrasting things side by side to highlight differences.", example: "The artist used juxtaposition to highlight the difference between wealth and poverty.", letter: "J", arabic: "مقابلة / وضع جنباً إلى جنب" },
+
+  // O
+  { word: "Overkill", phonetic: "", partOfSpeech: "noun", definition: "The use of excessive force, effort, or resources beyond what is necessary.", example: "Hiring ten people for a two-day job seems like total overkill.", letter: "O", arabic: "مبالغة / إفراط" },
+
+  // P
+  { word: "Presets", phonetic: "", partOfSpeech: "noun", definition: "Predefined settings or configurations saved for quick and repeated use.", example: "The photographer saved her lighting preferences as presets for future shoots.", letter: "P", arabic: "إعدادات مسبقة" },
+
+  // S
+  { word: "Stethoscope", phonetic: "", partOfSpeech: "noun", definition: "A medical instrument used to listen to sounds inside the body, especially the heart and lungs.", example: "The doctor placed the stethoscope on his chest to check his heartbeat.", letter: "S", arabic: "سمّاعة طبية" },
+
+  // T
+  { word: "Tangled", phonetic: "", partOfSpeech: "adjective", definition: "Twisted together into a confused mass; complicated or mixed up.", example: "The headphone cables were so tangled it took minutes to sort them out.", letter: "T", arabic: "متشابك / مُلتفّ" },
 ];
 
 export const alphabet: string[] = [
