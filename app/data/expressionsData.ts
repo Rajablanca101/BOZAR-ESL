@@ -9,7 +9,7 @@ export interface ExpressionSection {
 
 export const expressionSections: ExpressionSection[] = [
   {
-    title: "Mindset & Mental State",
+    title: "Mindset",
     phrases: [
       { phrase: "My brain doesn't have much computational power right now" },
       { phrase: "I see failure as data" },
@@ -41,7 +41,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Emotions & Feelings",
+    title: "Feelings",
     phrases: [
       { phrase: "I was saddened" },
       { phrase: "The mood was somber" },
@@ -67,7 +67,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Work & Productivity",
+    title: "Work",
     phrases: [
       { phrase: "Budget my time" },
       { phrase: "Heavy workload environment" },
@@ -125,7 +125,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Communication & Conversation",
+    title: "Conversation",
     phrases: [
       { phrase: "In a nutshell" },
       { phrase: "Let me unpack this" },
@@ -172,7 +172,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "People & Behavior",
+    title: "People",
     phrases: [
       { phrase: "He wronged me" },
       { phrase: "She was opinionated" },
@@ -213,7 +213,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Idioms & Fixed Expressions",
+    title: "Idioms",
     phrases: [
       { phrase: "It boils down to" },
       { phrase: "What goes around comes around" },
@@ -259,7 +259,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Vocabulary Pairs & Distinctions",
+    title: "Word Pairs",
     phrases: [
       { phrase: "Scent = nice smell / Odor = bad smell / Smell = general sense, good or bad" },
       { phrase: "Sieve vs colander — a sieve has smaller holes" },
@@ -283,7 +283,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Spirituality, Faith & Values",
+    title: "Faith & Values",
     phrases: [
       { phrase: "Religious devotion" },
       { phrase: "God willing / God forbid / God is my witness / Thank God / God knows" },
@@ -295,7 +295,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Society, Culture & Politics",
+    title: "Society",
     phrases: [
       { phrase: "Social conditioning" },
       { phrase: "Criminally lacking" },
@@ -319,7 +319,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Health & Science",
+    title: "Health",
     phrases: [
       { phrase: "Carcinogen" },
       { phrase: "Stethoscope" },
@@ -338,7 +338,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Learning & Growth",
+    title: "Learning",
     phrases: [
       { phrase: "Educated decision" },
       { phrase: "Educated guess" },
@@ -372,7 +372,7 @@ export const expressionSections: ExpressionSection[] = [
     ],
   },
   {
-    title: "Everyday Life & Practical English",
+    title: "Daily Life",
     phrases: [
       { phrase: "I like to potter in the morning" },
       { phrase: "Let me out here / This is perfect / I'll get out here / Pull up a little farther please / Here is fine / Drop me off here / Up ahead is fine" },

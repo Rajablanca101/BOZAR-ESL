@@ -101,6 +101,14 @@ export default function ExpressionsView() {
   const [showFavorites, setShowFavorites] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newPhrase, setNewPhrase] = useState("");
+  const [openSections, setOpenSections] = useState<Set<string>>(new Set());
+
+  const toggleSection = (title: string) =>
+    setOpenSections(prev => {
+      const next = new Set(prev);
+      next.has(title) ? next.delete(title) : next.add(title);
+      return next;
+    });
 
   const onDelete = (i: number) => {
     setDeleted(prev => new Set(prev).add(i));
@@ -194,12 +202,20 @@ export default function ExpressionsView() {
                   .filter(({ i }) => !deleted.has(i))
                   .map(({ i }) => ({ item: edited[i] ?? allExpressions[i], i }));
                 if (sectionItems.length === 0) return null;
+                const isOpen = openSections.has(section.title);
                 return (
                   <div key={section.title}>
-                    <div style={{ marginTop: "32px", marginBottom: "12px", paddingBottom: "8px", borderBottom: "2px solid var(--amber)", fontFamily: font, fontSize: "13px", fontWeight: 700, color: "var(--amber)", textTransform: "uppercase", letterSpacing: "0.12em" }}>
-                      {section.title}
-                    </div>
-                    {sectionItems.map(({ item, i }) => (
+                    <button
+                      onClick={() => toggleSection(section.title)}
+                      style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "12px", marginBottom: isOpen ? "12px" : "0", paddingBottom: "8px", borderBottom: "2px solid var(--amber)", background: "none", border: "none", borderBottom: "2px solid var(--amber)", cursor: "pointer", textAlign: "left", padding: "8px 0" }}
+                    >
+                      <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "var(--amber)", textTransform: "uppercase", letterSpacing: "0.12em" }}>
+                        {section.title}
+                        <span style={{ fontWeight: 400, opacity: 0.6, marginLeft: "8px" }}>({sectionItems.length})</span>
+                      </span>
+                      <span style={{ color: "var(--amber)", fontSize: "16px", transition: "transform 0.2s", display: "inline-block", transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}>▾</span>
+                    </button>
+                    {isOpen && sectionItems.map(({ item, i }) => (
                       <ExpressionRow
                         key={i}
                         item={item}
@@ -220,12 +236,20 @@ export default function ExpressionsView() {
                 .filter(({ i }) => !deleted.has(i))
                 .map(({ i }) => ({ item: edited[i] ?? allExpressions[i], i }));
               if (addedItems.length === 0) return null;
+              const addedOpen = openSections.has("My Additions");
               return (
                 <div key="my-additions">
-                  <div style={{ marginTop: "32px", marginBottom: "12px", paddingBottom: "8px", borderBottom: "2px solid var(--amber)", fontFamily: font, fontSize: "13px", fontWeight: 700, color: "var(--amber)", textTransform: "uppercase", letterSpacing: "0.12em" }}>
-                    My Additions
-                  </div>
-                  {addedItems.map(({ item, i }) => (
+                  <button
+                    onClick={() => toggleSection("My Additions")}
+                    style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "12px", marginBottom: addedOpen ? "12px" : "0", background: "none", border: "none", borderBottom: "2px solid var(--amber)", cursor: "pointer", textAlign: "left", padding: "8px 0" }}
+                  >
+                    <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "var(--amber)", textTransform: "uppercase", letterSpacing: "0.12em" }}>
+                      My Additions
+                      <span style={{ fontWeight: 400, opacity: 0.6, marginLeft: "8px" }}>({addedItems.length})</span>
+                    </span>
+                    <span style={{ color: "var(--amber)", fontSize: "16px", transition: "transform 0.2s", display: "inline-block", transform: addedOpen ? "rotate(180deg)" : "rotate(0deg)" }}>▾</span>
+                  </button>
+                  {addedOpen && addedItems.map(({ item, i }) => (
                     <ExpressionRow
                       key={i}
                       item={item}
