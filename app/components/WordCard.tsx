@@ -4,11 +4,11 @@ import { Word } from "../data/words";
 
 function useArabicTranslation(word: string): string {
   const cacheKey = `ar_${word.toLowerCase()}`;
-  const [translation, setTranslation] = useState<string>(() => {
-    try { return (localStorage.getItem(cacheKey) ?? "").split(/\s+/)[0]; } catch { return ""; }
-  });
+  const [translation, setTranslation] = useState<string>("");
 
   useEffect(() => {
+    const cached = (() => { try { return (localStorage.getItem(cacheKey) ?? "").split(/\s+/)[0]; } catch { return ""; } })();
+    if (cached) { setTranslation(cached); return; }
     if (translation) return;
     let cancelled = false;
     fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`)
@@ -104,7 +104,7 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
             {word.word.charAt(0).toUpperCase() + word.word.slice(1)}
           </span>
           <span style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
-          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "14.6px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{arabic || "…"}</span>
+          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "26.57px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{arabic || "…"}</span>
           <span style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
           <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{word.definition}</span>
         </div>
