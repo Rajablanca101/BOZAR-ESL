@@ -1,39 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Word } from "../data/words";
-
-function useArabicTranslation(word: string): string {
-  const cacheKey = `ar_${word.toLowerCase()}`;
-  const [translation, setTranslation] = useState<string>("");
-
-  useEffect(() => {
-    const extractArabic = (raw: string) => {
-      const word = raw.split(/[\s,،;]+/).find(w => /[\u0600-\u06FF]/.test(w) && !/[a-zA-Z]/.test(w));
-      return word ? word.replace(/[^\u0600-\u06FF]/g, "") : "";
-    };
-    const cached = (() => { try { return extractArabic(localStorage.getItem(cacheKey) ?? ""); } catch { return ""; } })();
-    if (cached) { setTranslation(cached); return; }
-    if (translation) return;
-    let cancelled = false;
-    fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ar`)
-      .then(r => r.json())
-      .then(data => {
-        const candidates = [
-          data?.responseData?.translatedText ?? "",
-          ...((data?.matches ?? []) as { translation: string }[]).map(m => m.translation),
-        ];
-        const t = candidates.map(extractArabic).find(s => s.length > 0) ?? "";
-        if (!cancelled && t) {
-          setTranslation(t);
-          try { localStorage.setItem(cacheKey, t); } catch {}
-        }
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [word, cacheKey, translation]);
-
-  return translation;
-}
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -59,7 +26,6 @@ interface WordCardProps {
 }
 
 export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete, onEdit }: WordCardProps) {
-  const arabic = useArabicTranslation(word.word);
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editWord, setEditWord] = useState(word.word);
@@ -112,7 +78,7 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
             {word.word.charAt(0).toUpperCase() + word.word.slice(1)}
           </span>
           <span style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
-          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "26.57px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{arabic || "…"}</span>
+          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "26.57px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{word.arabic || "…"}</span>
           <span style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
           <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{word.definition}</span>
         </div>
