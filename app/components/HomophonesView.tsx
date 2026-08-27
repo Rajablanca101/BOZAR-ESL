@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { homophones, HomophoneEntry } from "../data/homophones";
+import { useSectionSync } from "../hooks/useSectionSync";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -101,31 +102,24 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
 }
 
 export default function HomophonesView() {
-  const [deleted, setDeleted] = useState<Set<string>>(new Set());
-  const [edited, setEdited] = useState<Record<string, HomophoneEntry>>({});
-  const [added, setAdded] = useState<HomophoneEntry[]>([]);
-  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const { favorites, deleted, edited: editedRaw, added: addedRaw, toggleFavorite, deleteItem, editItem, addItem } = useSectionSync("homophones");
+  const edited = editedRaw as Record<string, HomophoneEntry>;
+  const added = addedRaw as HomophoneEntry[];
+
   const [showFavorites, setShowFavorites] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newWords, setNewWords] = useState("");
   const [newMeanings, setNewMeanings] = useState("");
 
-  const onDelete = (words: string) => {
-    setDeleted(prev => new Set(prev).add(words));
-    setFavorites(prev => { const next = new Set(prev); next.delete(words); return next; });
-  };
+  const onDelete = (words: string) => deleteItem(words);
   const onEdit = (original: string, updates: { words: string; meanings: string }) => {
-    setEdited(prev => ({ ...prev, [original]: updates }));
+    editItem(original, updates);
   };
-  const onToggleFavorite = (words: string) => setFavorites(prev => {
-    const next = new Set(prev);
-    next.has(words) ? next.delete(words) : next.add(words);
-    return next;
-  });
+  const onToggleFavorite = (words: string) => toggleFavorite(words);
 
   const saveNew = () => {
     if (!newWords.trim()) return;
-    setAdded(prev => [...prev, { words: newWords.trim(), meanings: newMeanings.trim() }]);
+    addItem({ words: newWords.trim(), meanings: newMeanings.trim() });
     setNewWords(""); setNewMeanings("");
     setAdding(false);
   };

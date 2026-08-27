@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { grammarTopics, GrammarTopic } from "../data/grammar";
+import { useSectionSync } from "../hooks/useSectionSync";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -32,15 +33,21 @@ function serializeTopicContent(topic: GrammarTopic): string {
 }
 
 export default function GrammarView() {
+  // added = CustomNote[], edited["__overrides__"] = Record<string, { title: string; content: string }> (topicOverrides)
+  const { added: addedRaw, edited: editedRaw, editItem, addItem, setAdded } = useSectionSync("grammar");
+  const customNotes = addedRaw as CustomNote[];
+  const topicOverrides = (editedRaw["__overrides__"] as Record<string, { title: string; content: string }>) ?? {};
+
+  const setCustomNotes = (fn: (prev: CustomNote[]) => CustomNote[]) => {
+    setAdded(fn(customNotes));
+  };
   const [openTopic, setOpenTopic] = useState<string | null>(null);
-  const [customNotes, setCustomNotes] = useState<CustomNote[]>([]);
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
-  const [topicOverrides, setTopicOverrides] = useState<Record<string, { title: string; content: string }>>({});
 
   const toggle = (id: string) => {
     setOpenTopic(prev => prev === id ? null : id);
@@ -85,7 +92,7 @@ export default function GrammarView() {
 
   const saveEdit = () => {
     if (!editingId) return;
-    setTopicOverrides(prev => ({ ...prev, [editingId]: { title: editTitle, content: editContent } }));
+    editItem("__overrides__", { ...topicOverrides, [editingId]: { title: editTitle, content: editContent } });
     setEditingId(null);
   };
 

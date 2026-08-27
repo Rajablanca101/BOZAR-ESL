@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { trueFalseItems, TrueFalseItem } from "../data/trueFalse";
+import { useSectionSync } from "../hooks/useSectionSync";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -109,38 +110,35 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit }:
 }
 
 export default function TrueFalseView() {
-  const [deleted, setDeleted] = useState<Set<number>>(new Set());
-  const [edited, setEdited] = useState<Record<number, TrueFalseItem>>({});
-  const [added, setAdded] = useState<TrueFalseItem[]>([]);
-  const [favorites, setFavorites] = useState<Set<number>>(new Set());
+  const { favorites: favSet, deleted: delSet, edited: editedRaw, added: addedRaw, toggleFavorite, deleteItem, editItem, addItem } = useSectionSync("truefalse");
+  const edited = editedRaw as Record<string, TrueFalseItem>;
+  const added = addedRaw as TrueFalseItem[];
+
+  // Convert string-keyed sets back to number-keyed for this view
+  const deleted = new Set([...delSet].map(Number));
+  const favorites = new Set([...favSet].map(Number));
+
   const [showFavorites, setShowFavorites] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newCorrect, setNewCorrect] = useState("");
   const [newWrong, setNewWrong] = useState("");
   const [newNote, setNewNote] = useState("");
 
-  const onDelete = (i: number) => {
-    setDeleted(prev => new Set(prev).add(i));
-    setFavorites(prev => { const next = new Set(prev); next.delete(i); return next; });
-  };
+  const onDelete = (i: number) => deleteItem(String(i));
   const onEdit = (i: number, updates: { correct: string; wrong: string; note?: string }) => {
-    setEdited(prev => ({ ...prev, [i]: { ...trueFalseItems[i], ...updates } }));
+    editItem(String(i), { ...trueFalseItems[i], ...updates });
   };
-  const onToggleFavorite = (i: number) => setFavorites(prev => {
-    const next = new Set(prev);
-    next.has(i) ? next.delete(i) : next.add(i);
-    return next;
-  });
+  const onToggleFavorite = (i: number) => toggleFavorite(String(i));
 
   const saveNew = () => {
     if (!newCorrect.trim() || !newWrong.trim()) return;
-    setAdded(prev => [...prev, { correct: newCorrect.trim(), wrong: newWrong.trim(), note: newNote.trim() || undefined }]);
+    addItem({ correct: newCorrect.trim(), wrong: newWrong.trim(), note: newNote.trim() || undefined });
     setNewCorrect(""); setNewWrong(""); setNewNote("");
     setAdding(false);
   };
 
   const allItems = [...trueFalseItems, ...added];
-  const visibleAll = allItems.map((item, i) => ({ item: edited[i] ?? item, i })).filter(({ i }) => !deleted.has(i));
+  const visibleAll = allItems.map((item, i) => ({ item: (edited[String(i)] ?? item) as TrueFalseItem, i })).filter(({ i }) => !deleted.has(i));
   const favoriteItems = visibleAll.filter(({ i }) => favorites.has(i));
   const displayed = showFavorites ? favoriteItems : visibleAll;
 
