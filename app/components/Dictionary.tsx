@@ -207,7 +207,7 @@ export default function Dictionary() {
             fontSize: "28px",
             fontWeight: 700,
             letterSpacing: "0.08em",
-            color: "#f5c518",
+            color: "#4caf50",
             lineHeight: 1,
           }}>BOZAR ESL</div>
         </div>
