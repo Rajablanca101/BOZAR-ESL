@@ -30,9 +30,10 @@ export async function loadUserData(): Promise<UserData | null> {
 
 export async function saveUserData(userData: UserData): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) { console.log("[sync] no user, skipping save"); return; }
 
-  await supabase.from("user_data").upsert(
+  console.log("[sync] saving favorites:", userData.favorites);
+  const { error } = await supabase.from("user_data").upsert(
     {
       user_id: user.id,
       favorites: userData.favorites,
@@ -43,4 +44,6 @@ export async function saveUserData(userData: UserData): Promise<void> {
     },
     { onConflict: "user_id" }
   );
+  if (error) console.error("[sync] save error:", error);
+  else console.log("[sync] saved ok");
 }
