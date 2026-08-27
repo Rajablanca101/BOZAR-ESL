@@ -76,6 +76,7 @@ export default function Dictionary() {
 
   // Debounced save to Supabase on any data change
   useEffect(() => {
+    console.log("[sync] effect fired, isFirstMount:", isFirstMount.current, "suppressSave:", suppressSave.current, "favArr:", favArr);
     if (isFirstMount.current) { isFirstMount.current = false; return; }
     if (suppressSave.current) { suppressSave.current = false; return; }
     if (syncDebounce.current) clearTimeout(syncDebounce.current);
