@@ -46,3 +46,90 @@ body {
   background: var(--amber);
   color: var(--navy);
 }
+
+/* ── Mobile hamburger button ── */
+.mobile-menu-btn {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 300;
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--amber);
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ── Sidebar overlay backdrop ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 150;
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .sidebar-overlay.visible {
+    display: block;
+  }
+
+  .sidebar-drawer {
+    transform: translateX(-100%);
+    transition: transform 0.28s ease;
+  }
+
+  .sidebar-drawer.open {
+    transform: translateX(0);
+  }
+
+  .main-content-area {
+    margin-left: 0 !important;
+    padding: 72px 16px 80px !important;
+    max-width: 100% !important;
+  }
+
+  /* WordCard responsive */
+  .word-row {
+    flex-direction: column !important;
+    padding-right: 0 !important;
+    align-items: flex-start !important;
+  }
+
+  .word-sep {
+    display: none !important;
+  }
+
+  .word-arabic {
+    width: auto !important;
+    text-align: left !important;
+    direction: rtl;
+    padding-right: 0 !important;
+    font-size: 22px !important;
+  }
+
+  .word-example {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-top: 4px;
+  }
+
+  .word-actions {
+    position: static !important;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+    width: 100%;
+  }
+}

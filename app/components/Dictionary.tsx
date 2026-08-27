@@ -18,12 +18,13 @@ const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 export default function Dictionary() {
   const [baseWords, setBaseWords] = useState(eslWords);
   const [activeLetter, setActiveLetter] = useState("A");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [favArr, setFavArr] = useLocalStorage<string[]>("dict_favorites", []);
   const favorites = new Set(favArr);
   const setFavorites = (fn: (prev: Set<string>) => Set<string>) =>
     setFavArr(prev => [...fn(new Set(prev))]);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const toggleSection = (name: string) => setActiveSection(prev => prev === name ? null : name);
+  const toggleSection = (name: string) => { setActiveSection(prev => prev === name ? null : name); setSidebarOpen(false); };
   const vocabOpen = activeSection === "vocab";
   const phrasesOpen = activeSection === "phrasalverbs";
   const trueFalseOpen = activeSection === "truefalse";
@@ -131,7 +132,7 @@ export default function Dictionary() {
     return (
       <button
         key={key}
-        onClick={() => setActiveLetter(key)}
+        onClick={() => { setActiveLetter(key); setSidebarOpen(false); }}
         style={{
           width: "100%",
           display: "flex",
@@ -171,8 +172,20 @@ export default function Dictionary() {
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
       <AuthWidget />
+
+      {/* Mobile hamburger */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(o => !o)} aria-label="Menu">
+        {sidebarOpen ? "✕" : "☰"}
+      </button>
+
+      {/* Mobile overlay backdrop */}
+      <div
+        className={`sidebar-overlay${sidebarOpen ? " visible" : ""}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+
       {/* Sidebar */}
-      <aside style={{
+      <aside className={`sidebar-drawer${sidebarOpen ? " open" : ""}`} style={{
         width: "var(--sidebar-width)",
         height: "100vh",
         background: "var(--navy-light)",
@@ -182,7 +195,7 @@ export default function Dictionary() {
         position: "fixed",
         top: 0,
         left: 0,
-        zIndex: 100,
+        zIndex: 200,
         overflowY: "auto",
       }}>
         <div style={{ padding: "32px 24px 24px", borderBottom: "1px solid var(--border)" }}>
@@ -295,7 +308,7 @@ export default function Dictionary() {
       </aside>
 
       {/* Main content */}
-      <main style={{
+      <main className="main-content-area" style={{
         marginLeft: "var(--sidebar-width)",
         flex: 1,
         padding: "48px 56px 80px",

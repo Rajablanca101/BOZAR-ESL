@@ -73,19 +73,19 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
       )}
 
       <div style={{ padding: "10px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
-        <div style={{ display: "flex", alignItems: "baseline", paddingRight: "104px" }}>
+        <div className="word-row" style={{ display: "flex", alignItems: "baseline", paddingRight: "104px" }}>
           <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "140px", flexShrink: 0 }}>
             {word.word.charAt(0).toUpperCase() + word.word.slice(1)}
           </span>
-          <span style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
-          <span style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "26.57px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{word.arabic || "…"}</span>
-          <span style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
+          <span className="word-sep" style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
+          <span className="word-arabic" style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "26.57px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{word.arabic || "…"}</span>
+          <span className="word-sep" style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
           <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{word.definition}</span>
         </div>
         {word.example && (
-          <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "323px", paddingRight: "104px" }}>"{word.example}"</p>
+          <p className="word-example" style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "323px", paddingRight: "104px" }}>"{word.example}"</p>
         )}
-        <div style={{ position: "absolute", top: "10px", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
+        <div className="word-actions" style={{ position: "absolute", top: "10px", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
           <button
             onClick={() => onToggleFavorite(word.word)}
             style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
