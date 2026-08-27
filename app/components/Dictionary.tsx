@@ -59,10 +59,24 @@ export default function Dictionary() {
       const userData = await loadUserData();
       supabaseLoaded.current = true;
       if (!userData) return;
-      setFavArr(userData.favorites);
-      setDeletedArr(userData.deleted);
-      setEditedWords(userData.edited);
-      setAddedWords(userData.added_words);
+      // Only overwrite local state if Supabase actually has data,
+      // otherwise upload local data to Supabase so it's not lost.
+      const hasRemoteData = userData.favorites.length > 0 || userData.deleted.length > 0 || userData.added_words.length > 0;
+      if (hasRemoteData) {
+        setFavArr(userData.favorites);
+        setDeletedArr(userData.deleted);
+        setEditedWords(userData.edited);
+        setAddedWords(userData.added_words);
+      } else {
+        // Remote is empty — upload local data to Supabase
+        const localFavs = JSON.parse(localStorage.getItem("dict_favorites") || "[]");
+        const localDeleted = JSON.parse(localStorage.getItem("dict_deleted") || "[]");
+        const localEdited = JSON.parse(localStorage.getItem("dict_edited") || "{}");
+        const localAdded = JSON.parse(localStorage.getItem("dict_added") || "[]");
+        if (localFavs.length > 0 || localDeleted.length > 0 || localAdded.length > 0) {
+          saveUserData({ favorites: localFavs, deleted: localDeleted, edited: localEdited, added_words: localAdded });
+        }
+      }
     };
 
     syncFromSupabase();
