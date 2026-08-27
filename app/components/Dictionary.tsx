@@ -43,7 +43,7 @@ export default function Dictionary() {
   // Supabase sync
   const syncDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstMount = useRef(true);
-  const suppressSave = useRef(false);
+  const supabaseLoaded = useRef(false);
 
   // On mount: fetch global content from API
   useEffect(() => {
@@ -57,8 +57,8 @@ export default function Dictionary() {
   useEffect(() => {
     const syncFromSupabase = async () => {
       const userData = await loadUserData();
+      supabaseLoaded.current = true;
       if (!userData) return;
-      suppressSave.current = true;
       setFavArr(userData.favorites);
       setDeletedArr(userData.deleted);
       setEditedWords(userData.edited);
@@ -76,9 +76,8 @@ export default function Dictionary() {
 
   // Debounced save to Supabase on any data change
   useEffect(() => {
-    console.log("[sync] effect fired, isFirstMount:", isFirstMount.current, "suppressSave:", suppressSave.current, "favArr:", favArr);
     if (isFirstMount.current) { isFirstMount.current = false; return; }
-    if (suppressSave.current) { suppressSave.current = false; return; }
+    if (!supabaseLoaded.current) return;
     if (syncDebounce.current) clearTimeout(syncDebounce.current);
     syncDebounce.current = setTimeout(() => {
       saveUserData({ favorites: favArr, deleted: deletedArr, edited: editedWords, added_words: addedWords });
