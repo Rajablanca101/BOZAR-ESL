@@ -23,6 +23,9 @@ import { NextRequest } from "next/server";
 import { eslWords } from "../../data/words";
 import { expressionSections } from "../../data/expressionsData";
 import { phrasalVerbs } from "../../data/phrases";
+import { diminutives } from "../../data/diminutives";
+import { homophones } from "../../data/homophones";
+import { trueFalseItems } from "../../data/trueFalse";
 
 const SUPABASE_URL = "https://bahazugxprqalmglbaae.supabase.co";
 
@@ -40,6 +43,9 @@ export async function POST(request: NextRequest) {
       { section: "words", data: eslWords },
       { section: "expressions", data: expressionSections },
       { section: "phrases", data: phrasalVerbs },
+      { section: "diminutives", data: diminutives },
+      { section: "homophones", data: homophones },
+      { section: "truefalse", data: trueFalseItems },
     ];
 
     const { error } = await adminClient

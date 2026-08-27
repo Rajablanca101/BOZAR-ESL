@@ -4,6 +4,9 @@ import { supabase } from "../lib/supabase";
 import { eslWords, Word } from "../data/words";
 import { expressionSections, ExpressionSection } from "../data/expressionsData";
 import { phrasalVerbs, PhrasalVerbGroup, Phrase } from "../data/phrases";
+import { diminutives, DiminutiveEntry } from "../data/diminutives";
+import { homophones, HomophoneEntry } from "../data/homophones";
+import { trueFalseItems, TrueFalseItem } from "../data/trueFalse";
 
 const font = "'Myriad Pro', Arial, sans-serif";
 
@@ -76,7 +79,7 @@ function LoginForm() {
 export default function AdminPage() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"words" | "expressions" | "phrases">("words");
+  const [activeTab, setActiveTab] = useState<"words" | "expressions" | "phrases" | "diminutives" | "homophones" | "truefalse">("words");
   const [status, setStatus] = useState<string | null>(null);
 
   // Words state
@@ -94,6 +97,21 @@ export default function AdminPage() {
   const [showAddPhrasalPhrase, setShowAddPhrasalPhrase] = useState(false);
   const [newPhrasalPhrase, setNewPhrasalPhrase] = useState({ verb: "", phrase: "", definition: "", example: "" });
 
+  // Diminutives state
+  const [diminutivesData, setDiminutivesData] = useState<DiminutiveEntry[]>(diminutives);
+  const [showAddDiminutive, setShowAddDiminutive] = useState(false);
+  const [newDiminutive, setNewDiminutive] = useState({ fullName: "", nicknames: "" });
+
+  // Homophones state
+  const [homophonesData, setHomophonesData] = useState<HomophoneEntry[]>(homophones);
+  const [showAddHomophone, setShowAddHomophone] = useState(false);
+  const [newHomophone, setNewHomophone] = useState({ words: "", meanings: "" });
+
+  // True/False state
+  const [trueFalseData, setTrueFalseData] = useState<TrueFalseItem[]>(trueFalseItems);
+  const [showAddTrueFalse, setShowAddTrueFalse] = useState(false);
+  const [newTrueFalse, setNewTrueFalse] = useState({ correct: "", wrong: "", note: "" });
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUserEmail(session?.user?.email ?? null);
@@ -107,15 +125,21 @@ export default function AdminPage() {
 
     const load = async () => {
       try {
-        const [wRes, eRes, pRes] = await Promise.all([
+        const [wRes, eRes, pRes, dRes, hRes, tfRes] = await Promise.all([
           fetch("/api/content/words"),
           fetch("/api/content/expressions"),
           fetch("/api/content/phrases"),
+          fetch("/api/content/diminutives"),
+          fetch("/api/content/homophones"),
+          fetch("/api/content/truefalse"),
         ]);
-        const [wJson, eJson, pJson] = await Promise.all([wRes.json(), eRes.json(), pRes.json()]);
+        const [wJson, eJson, pJson, dJson, hJson, tfJson] = await Promise.all([wRes.json(), eRes.json(), pRes.json(), dRes.json(), hRes.json(), tfRes.json()]);
         if (wJson.data) setWords(wJson.data);
         if (eJson.data) setSections(eJson.data);
         if (pJson.data) setPhraseGroups(pJson.data);
+        if (dJson.data) setDiminutivesData(dJson.data);
+        if (hJson.data) setHomophonesData(hJson.data);
+        if (tfJson.data) setTrueFalseData(tfJson.data);
       } catch {
         // silently fall back to .ts data
       }
@@ -229,6 +253,56 @@ export default function AdminPage() {
     await saveSection("phrases", updated);
   };
 
+  // Diminutives handlers
+  const deleteDiminutive = async (fullName: string) => {
+    const updated = diminutivesData.filter(d => d.fullName !== fullName);
+    setDiminutivesData(updated);
+    await saveSection("diminutives", updated);
+  };
+
+  const addDiminutive = async () => {
+    if (!newDiminutive.fullName.trim()) return;
+    const updated = [...diminutivesData, { fullName: newDiminutive.fullName.trim(), nicknames: newDiminutive.nicknames.trim() }];
+    setDiminutivesData(updated);
+    setNewDiminutive({ fullName: "", nicknames: "" });
+    setShowAddDiminutive(false);
+    await saveSection("diminutives", updated);
+  };
+
+  // Homophones handlers
+  const deleteHomophone = async (words: string) => {
+    const updated = homophonesData.filter(h => h.words !== words);
+    setHomophonesData(updated);
+    await saveSection("homophones", updated);
+  };
+
+  const addHomophone = async () => {
+    if (!newHomophone.words.trim()) return;
+    const updated = [...homophonesData, { words: newHomophone.words.trim(), meanings: newHomophone.meanings.trim() }];
+    setHomophonesData(updated);
+    setNewHomophone({ words: "", meanings: "" });
+    setShowAddHomophone(false);
+    await saveSection("homophones", updated);
+  };
+
+  // True/False handlers
+  const deleteTrueFalse = async (correct: string) => {
+    const updated = trueFalseData.filter(t => t.correct !== correct);
+    setTrueFalseData(updated);
+    await saveSection("truefalse", updated);
+  };
+
+  const addTrueFalse = async () => {
+    if (!newTrueFalse.correct.trim()) return;
+    const entry: TrueFalseItem = { correct: newTrueFalse.correct.trim(), wrong: newTrueFalse.wrong.trim() };
+    if (newTrueFalse.note.trim()) entry.note = newTrueFalse.note.trim();
+    const updated = [...trueFalseData, entry];
+    setTrueFalseData(updated);
+    setNewTrueFalse({ correct: "", wrong: "", note: "" });
+    setShowAddTrueFalse(false);
+    await saveSection("truefalse", updated);
+  };
+
   const addPhrasalPhrase = async () => {
     if (!newPhrasalPhrase.phrase.trim()) return;
     const updated = phraseGroups.map(g =>
@@ -314,6 +388,9 @@ export default function AdminPage() {
           {tabBtn("Words", "words")}
           {tabBtn("Expressions", "expressions")}
           {tabBtn("Phrases", "phrases")}
+          {tabBtn("Diminutives", "diminutives")}
+          {tabBtn("Homophones", "homophones")}
+          {tabBtn("True/False", "truefalse")}
         </div>
 
         {/* Words tab */}
@@ -461,6 +538,136 @@ export default function AdminPage() {
                       </div>
                     ))}
                   </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {/* Diminutives tab */}
+        {activeTab === "diminutives" && (
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)" }}>{diminutivesData.length} entries</div>
+              <button onClick={() => setShowAddDiminutive(true)} style={btnStyle(true)}>+ Add Entry</button>
+            </div>
+
+            {showAddDiminutive && (
+              <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
+                  <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Add Diminutive</p>
+                  <div style={{ marginBottom: "14px" }}>
+                    <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "5px" }}>Full Name</label>
+                    <input value={newDiminutive.fullName} onChange={e => setNewDiminutive(p => ({ ...p, fullName: e.target.value }))} style={inputStyle} />
+                  </div>
+                  <div style={{ marginBottom: "14px" }}>
+                    <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "5px" }}>Nicknames</label>
+                    <input value={newDiminutive.nicknames} onChange={e => setNewDiminutive(p => ({ ...p, nicknames: e.target.value }))} style={inputStyle} />
+                  </div>
+                  <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
+                    <button onClick={() => setShowAddDiminutive(false)} style={btnStyle()}>Cancel</button>
+                    <button onClick={addDiminutive} style={btnStyle(true)}>Add</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: "grid", gap: "8px" }}>
+              {diminutivesData.map(d => (
+                <div key={d.fullName} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", gap: "16px" }}>
+                  <div style={{ flex: 1 }}>
+                    <span style={{ fontFamily: font, fontSize: "15px", fontWeight: 600, color: "var(--amber)" }}>{d.fullName}</span>
+                    <span style={{ fontFamily: font, fontSize: "13px", color: "var(--text-muted)", marginLeft: "12px" }}>{d.nicknames}</span>
+                  </div>
+                  <button onClick={() => deleteDiminutive(d.fullName)} style={{ background: "none", border: "none", color: "orange", cursor: "pointer", fontSize: "16px", padding: "2px 6px", flexShrink: 0 }} title="Delete entry">✕</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Homophones tab */}
+        {activeTab === "homophones" && (
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)" }}>{homophonesData.length} entries</div>
+              <button onClick={() => setShowAddHomophone(true)} style={btnStyle(true)}>+ Add Entry</button>
+            </div>
+
+            {showAddHomophone && (
+              <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
+                  <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Add Homophone</p>
+                  <div style={{ marginBottom: "14px" }}>
+                    <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "5px" }}>Words (e.g. "air / heir")</label>
+                    <input value={newHomophone.words} onChange={e => setNewHomophone(p => ({ ...p, words: e.target.value }))} style={inputStyle} />
+                  </div>
+                  <div style={{ marginBottom: "14px" }}>
+                    <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "5px" }}>Meanings</label>
+                    <input value={newHomophone.meanings} onChange={e => setNewHomophone(p => ({ ...p, meanings: e.target.value }))} style={inputStyle} />
+                  </div>
+                  <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
+                    <button onClick={() => setShowAddHomophone(false)} style={btnStyle()}>Cancel</button>
+                    <button onClick={addHomophone} style={btnStyle(true)}>Add</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: "grid", gap: "8px" }}>
+              {homophonesData.map(h => (
+                <div key={h.words} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", padding: "12px 16px", background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", gap: "16px" }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontFamily: font, fontSize: "15px", fontWeight: 600, color: "var(--amber)", marginBottom: "4px" }}>{h.words}</div>
+                    <div style={{ fontFamily: font, fontSize: "13px", color: "var(--text-muted)" }}>{h.meanings}</div>
+                  </div>
+                  <button onClick={() => deleteHomophone(h.words)} style={{ background: "none", border: "none", color: "orange", cursor: "pointer", fontSize: "16px", padding: "2px 6px", flexShrink: 0 }} title="Delete entry">✕</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* True/False tab */}
+        {activeTab === "truefalse" && (
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <div style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)" }}>{trueFalseData.length} entries</div>
+              <button onClick={() => setShowAddTrueFalse(true)} style={btnStyle(true)}>+ Add Entry</button>
+            </div>
+
+            {showAddTrueFalse && (
+              <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "520px", width: "90%" }}>
+                  <p style={{ fontFamily: font, fontSize: "17px", color: "var(--cream)", marginBottom: "20px" }}>Add True/False Entry</p>
+                  <div style={{ marginBottom: "14px" }}>
+                    <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "5px" }}>Correct Sentence</label>
+                    <input value={newTrueFalse.correct} onChange={e => setNewTrueFalse(p => ({ ...p, correct: e.target.value }))} style={inputStyle} />
+                  </div>
+                  <div style={{ marginBottom: "14px" }}>
+                    <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "5px" }}>Wrong Sentence</label>
+                    <input value={newTrueFalse.wrong} onChange={e => setNewTrueFalse(p => ({ ...p, wrong: e.target.value }))} style={inputStyle} />
+                  </div>
+                  <div style={{ marginBottom: "14px" }}>
+                    <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "5px" }}>Note (optional)</label>
+                    <input value={newTrueFalse.note} onChange={e => setNewTrueFalse(p => ({ ...p, note: e.target.value }))} style={inputStyle} />
+                  </div>
+                  <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
+                    <button onClick={() => setShowAddTrueFalse(false)} style={btnStyle()}>Cancel</button>
+                    <button onClick={addTrueFalse} style={btnStyle(true)}>Add</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: "grid", gap: "8px" }}>
+              {trueFalseData.map((t, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", padding: "14px 16px", background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", gap: "16px" }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontFamily: font, fontSize: "14px", color: "#4caf50", marginBottom: "4px" }}>{t.correct}</div>
+                    <div style={{ fontFamily: font, fontSize: "14px", color: "#ff7070", marginBottom: t.note ? "6px" : 0 }}>{t.wrong}</div>
+                    {t.note && <div style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", fontStyle: "italic" }}>{t.note}</div>}
+                  </div>
+                  <button onClick={() => deleteTrueFalse(t.correct)} style={{ background: "none", border: "none", color: "orange", cursor: "pointer", fontSize: "16px", padding: "2px 6px", flexShrink: 0 }} title="Delete entry">✕</button>
                 </div>
               ))}
             </div>
