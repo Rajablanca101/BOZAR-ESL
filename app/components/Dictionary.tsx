@@ -112,7 +112,7 @@ export default function Dictionary() {
     });
   };
 
-  const applyEdits = (ws: Word[]) => ws.map(w => editedWords[w.word] ? { ...w, ...editedWords[w.word] } : w);
+  const applyEdits = (ws: Word[]) => ws.map(w => editedWords[w.word] ? { ...w, ...editedWords[w.word], _originalKey: w.word } : w);
 
   const toggleFavorite = (word: string) => {
     setFavorites(prev => {
@@ -395,7 +395,7 @@ export default function Dictionary() {
             <div style={{ display: "grid", gap: "16px" }}>
               {words.map((word, idx) => {
                 // Find original key in case word was renamed via edit
-                const originalKey = Object.keys(editedWords).find(k => editedWords[k]?.word === word.word) ?? word.word;
+                const originalKey = (word as any)._originalKey ?? word.word;
                 return (
                   <WordCard
                     key={originalKey}
