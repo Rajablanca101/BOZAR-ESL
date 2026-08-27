@@ -141,7 +141,7 @@ export default function Dictionary() {
   };
 
   const addedForLetter = addedWords.filter(w => !deleted.has(w.word) && w.word[0]?.toUpperCase() === activeLetter);
-  const favoriteWords: Word[] = applyEdits([...baseWords, ...addedWords].filter(w => (favorites.has(w.word) || favorites.has(editedWords[w.word]?.word ?? "")) && !deleted.has(w.word)));
+  const favoriteWords: Word[] = applyEdits([...baseWords, ...addedWords].filter(w => favorites.has(w.word) && !deleted.has(w.word)));
   const words = applyEdits(isFavorites ? favoriteWords : [...baseWords.filter(w => w.letter?.toUpperCase() === activeLetter && !deleted.has(w.word)), ...addedForLetter]);
 
   const navBtn = (label: string, key: string, count: number) => {
