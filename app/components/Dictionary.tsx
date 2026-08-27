@@ -141,7 +141,7 @@ export default function Dictionary() {
   };
 
   const addedForLetter = addedWords.filter(w => !deleted.has(w.word) && w.word[0]?.toUpperCase() === activeLetter);
-  const favoriteWords: Word[] = applyEdits([...baseWords, ...addedWords].filter(w => favorites.has(w.word) && !deleted.has(w.word)));
+  const favoriteWords: Word[] = applyEdits([...baseWords, ...addedWords].filter(w => (favorites.has(w.word) || favorites.has(editedWords[w.word]?.word ?? "")) && !deleted.has(w.word)));
   const words = applyEdits(isFavorites ? favoriteWords : [...baseWords.filter(w => w.letter?.toUpperCase() === activeLetter && !deleted.has(w.word)), ...addedForLetter]);
 
   const navBtn = (label: string, key: string, count: number) => {
@@ -392,17 +392,21 @@ export default function Dictionary() {
               )}
             </div>
             <div style={{ display: "grid", gap: "16px" }}>
-              {words.map((word, idx) => (
-                <WordCard
-                  key={word.word}
-                  word={word}
-                  index={idx}
-                  isFavorited={favorites.has(word.word)}
-                  onToggleFavorite={toggleFavorite}
-                  onDelete={deleteWord}
-                  onEdit={editWord}
-                />
-              ))}
+              {words.map((word, idx) => {
+                // Find original key in case word was renamed via edit
+                const originalKey = Object.keys(editedWords).find(k => editedWords[k]?.word === word.word) ?? word.word;
+                return (
+                  <WordCard
+                    key={originalKey}
+                    word={word}
+                    index={idx}
+                    isFavorited={favorites.has(originalKey)}
+                    onToggleFavorite={() => toggleFavorite(originalKey)}
+                    onDelete={() => deleteWord(originalKey)}
+                    onEdit={editWord}
+                  />
+                );
+              })}
             </div>
           </section>
         )}
