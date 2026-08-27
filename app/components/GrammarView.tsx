@@ -101,7 +101,14 @@ export default function GrammarView() {
     ...grammarTopics,
     ...customNotes.map(n => ({ id: n.id, title: n.title, _custom: true as const, _content: n.content })),
   ];
-  const displayTopics = showFavorites ? allTopics.filter(t => favorites.has(t.id)) : allTopics;
+  const displayTopics = showFavorites
+    ? allTopics.filter(t => {
+        if (favorites.has(t.id)) return true;
+        const gt = t as GrammarTopic;
+        if (gt.subsections) return gt.subsections.some((_, si) => favorites.has(`${t.id}-sub-${si}`));
+        return false;
+      })
+    : allTopics;
 
   return (
     <section>
@@ -243,7 +250,9 @@ export default function GrammarView() {
                     </table>
                   ) : topic.subsections ? (
                     <div style={{ display: "grid", gap: "18px", marginTop: "8px" }}>
-                      {topic.subsections.map((sub, si) => {
+                      {topic.subsections.map((sub, si) => ({ sub, si })).filter(({ si }) =>
+                        !showFavorites || favorites.has(topic.id) || favorites.has(`${topic.id}-sub-${si}`)
+                      ).map(({ sub, si }) => {
                         const subKey = `${topic.id}-sub-${si}`;
                         const subOverride = topicOverrides[subKey];
                         return (
@@ -254,6 +263,13 @@ export default function GrammarView() {
                                 {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
                               </div>
                             )}
+                            <button
+                              onClick={() => toggleFavorite(subKey)}
+                              style={{ background: "none", border: "none", color: favorites.has(subKey) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+                              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
+                              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+                              title={favorites.has(subKey) ? "Remove from favorites" : "Add to favorites"}
+                            >{favorites.has(subKey) ? "♥" : "♡"}</button>
                             <button
                               onClick={() => openSubEdit(topic.id, si, sub)}
                               style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, opacity: 0.6, transition: "opacity 0.2s, transform 0.15s" }}
