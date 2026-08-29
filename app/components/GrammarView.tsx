@@ -1,7 +1,11 @@
 "use client";
 import { useState } from "react";
 import { grammarTopics, GrammarTopic } from "../data/grammar";
+<<<<<<< HEAD
 import { useLocalStorage } from "../hooks/useLocalStorage";
+=======
+import { useSectionSync } from "../hooks/useSectionSync";
+>>>>>>> c0063d351492eb1f229400f19e8056a2bb105037
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -33,15 +37,30 @@ function serializeTopicContent(topic: GrammarTopic): string {
 }
 
 export default function GrammarView() {
+  // added = CustomNote[], edited["__overrides__"] = Record<string, { title: string; content: string }> (topicOverrides)
+  const { added: addedRaw, edited: editedRaw, editItem, addItem, setAdded, favorites, toggleFavorite } = useSectionSync("grammar");
+  const customNotes = addedRaw as CustomNote[];
+  const topicOverrides = (editedRaw["__overrides__"] as Record<string, { title: string; content: string }>) ?? {};
+
+  const setCustomNotes = (fn: (prev: CustomNote[]) => CustomNote[]) => {
+    setAdded(fn(customNotes));
+  };
+  const [showFavorites, setShowFavorites] = useState(false);
   const [openTopic, setOpenTopic] = useState<string | null>(null);
+<<<<<<< HEAD
   const [customNotes, setCustomNotes] = useLocalStorage<CustomNote[]>("grammar_notes", []);
+=======
+>>>>>>> c0063d351492eb1f229400f19e8056a2bb105037
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
+<<<<<<< HEAD
   const [topicOverrides, setTopicOverrides] = useLocalStorage<Record<string, { title: string; content: string }>>("grammar_overrides", {});
+=======
+>>>>>>> c0063d351492eb1f229400f19e8056a2bb105037
 
   const toggle = (id: string) => {
     setOpenTopic(prev => prev === id ? null : id);
@@ -86,7 +105,7 @@ export default function GrammarView() {
 
   const saveEdit = () => {
     if (!editingId) return;
-    setTopicOverrides(prev => ({ ...prev, [editingId]: { title: editTitle, content: editContent } }));
+    editItem("__overrides__", { ...topicOverrides, [editingId]: { title: editTitle, content: editContent } });
     setEditingId(null);
   };
 
@@ -94,6 +113,14 @@ export default function GrammarView() {
     ...grammarTopics,
     ...customNotes.map(n => ({ id: n.id, title: n.title, _custom: true as const, _content: n.content })),
   ];
+  const displayTopics = showFavorites
+    ? allTopics.filter(t => {
+        if (favorites.has(t.id)) return true;
+        const gt = t as GrammarTopic;
+        if (gt.subsections) return gt.subsections.some((_, si) => favorites.has(`${t.id}-sub-${si}`));
+        return false;
+      })
+    : allTopics;
 
   return (
     <section>
@@ -151,18 +178,25 @@ export default function GrammarView() {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
         <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", textTransform: "uppercase", letterSpacing: "0.08em" }}>GRAMMAR</span>
-        <button
-          onClick={() => setAdding(true)}
-          style={{ marginLeft: "auto", background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
-          onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
-          title="Add note"
-        >+</button>
+        <div style={{ marginLeft: "auto", display: "flex", gap: "8px" }}>
+          <button
+            onClick={() => setShowFavorites(p => !p)}
+            style={{ background: "none", border: `1px solid ${showFavorites ? "#4caf50" : "var(--border)"}`, borderRadius: "4px", color: showFavorites ? "#4caf50" : "var(--text-muted)", fontFamily: font, fontSize: "18px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+            title={showFavorites ? "Show all" : "Show favorites"}
+          >{showFavorites ? "♥" : "♡"}</button>
+          <button
+            onClick={() => setAdding(true)}
+            style={{ background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+            title="Add note"
+          >+</button>
+        </div>
       </div>
 
       {/* Topics */}
       <div style={{ display: "grid", gap: "0" }}>
-        {allTopics.map(topic => {
+        {displayTopics.map(topic => {
           const isOpen = openTopic === topic.id;
           const isCustom = topic._custom === true;
 
@@ -177,6 +211,13 @@ export default function GrammarView() {
                   <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
+                <button
+                  onClick={() => toggleFavorite(topic.id)}
+                  style={{ background: "none", border: "none", color: favorites.has(topic.id) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "16px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+                  title={favorites.has(topic.id) ? "Remove from favorites" : "Add to favorites"}
+                >{favorites.has(topic.id) ? "♥" : "♡"}</button>
                 <button
                   onClick={() => openEdit(topic)}
                   style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "14px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
@@ -221,7 +262,9 @@ export default function GrammarView() {
                     </table>
                   ) : topic.subsections ? (
                     <div style={{ display: "grid", gap: "18px", marginTop: "8px" }}>
-                      {topic.subsections.map((sub, si) => {
+                      {topic.subsections.map((sub, si) => ({ sub, si })).filter(({ si }) =>
+                        !showFavorites || favorites.has(topic.id) || favorites.has(`${topic.id}-sub-${si}`)
+                      ).map(({ sub, si }) => {
                         const subKey = `${topic.id}-sub-${si}`;
                         const subOverride = topicOverrides[subKey];
                         return (
@@ -232,6 +275,13 @@ export default function GrammarView() {
                                 {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
                               </div>
                             )}
+                            <button
+                              onClick={() => toggleFavorite(subKey)}
+                              style={{ background: "none", border: "none", color: favorites.has(subKey) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+                              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
+                              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+                              title={favorites.has(subKey) ? "Remove from favorites" : "Add to favorites"}
+                            >{favorites.has(subKey) ? "♥" : "♡"}</button>
                             <button
                               onClick={() => openSubEdit(topic.id, si, sub)}
                               style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, opacity: 0.6, transition: "opacity 0.2s, transform 0.15s" }}

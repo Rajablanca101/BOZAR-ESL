@@ -18,12 +18,13 @@ const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 export default function Dictionary() {
   const [baseWords, setBaseWords] = useState(eslWords);
   const [activeLetter, setActiveLetter] = useState("A");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [favArr, setFavArr] = useLocalStorage<string[]>("dict_favorites", []);
   const favorites = new Set(favArr);
   const setFavorites = (fn: (prev: Set<string>) => Set<string>) =>
     setFavArr(prev => [...fn(new Set(prev))]);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const toggleSection = (name: string) => setActiveSection(prev => prev === name ? null : name);
+  const toggleSection = (name: string) => { setActiveSection(prev => prev === name ? null : name); setSidebarOpen(false); };
   const vocabOpen = activeSection === "vocab";
   const phrasesOpen = activeSection === "phrasalverbs";
   const trueFalseOpen = activeSection === "truefalse";
@@ -42,6 +43,7 @@ export default function Dictionary() {
   // Supabase sync
   const syncDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstMount = useRef(true);
+  const supabaseLoaded = useRef(false);
 
   // On mount: fetch global content from API
   useEffect(() => {
@@ -55,11 +57,26 @@ export default function Dictionary() {
   useEffect(() => {
     const syncFromSupabase = async () => {
       const userData = await loadUserData();
+      supabaseLoaded.current = true;
       if (!userData) return;
-      setFavArr(userData.favorites);
-      setDeletedArr(userData.deleted);
-      setEditedWords(userData.edited);
-      setAddedWords(userData.added_words);
+      // Only overwrite local state if Supabase actually has data,
+      // otherwise upload local data to Supabase so it's not lost.
+      const hasRemoteData = userData.favorites.length > 0 || userData.deleted.length > 0 || userData.added_words.length > 0;
+      if (hasRemoteData) {
+        setFavArr(userData.favorites);
+        setDeletedArr(userData.deleted);
+        setEditedWords(userData.edited);
+        setAddedWords(userData.added_words);
+      } else {
+        // Remote is empty — upload local data to Supabase
+        const localFavs = JSON.parse(localStorage.getItem("dict_favorites") || "[]");
+        const localDeleted = JSON.parse(localStorage.getItem("dict_deleted") || "[]");
+        const localEdited = JSON.parse(localStorage.getItem("dict_edited") || "{}");
+        const localAdded = JSON.parse(localStorage.getItem("dict_added") || "[]");
+        if (localFavs.length > 0 || localDeleted.length > 0 || localAdded.length > 0) {
+          saveUserData({ favorites: localFavs, deleted: localDeleted, edited: localEdited, added_words: localAdded });
+        }
+      }
     };
 
     syncFromSupabase();
@@ -74,6 +91,7 @@ export default function Dictionary() {
   // Debounced save to Supabase on any data change
   useEffect(() => {
     if (isFirstMount.current) { isFirstMount.current = false; return; }
+    if (!supabaseLoaded.current) return;
     if (syncDebounce.current) clearTimeout(syncDebounce.current);
     syncDebounce.current = setTimeout(() => {
       saveUserData({ favorites: favArr, deleted: deletedArr, edited: editedWords, added_words: addedWords });
@@ -94,7 +112,7 @@ export default function Dictionary() {
     });
   };
 
-  const applyEdits = (ws: Word[]) => ws.map(w => editedWords[w.word] ? { ...w, ...editedWords[w.word] } : w);
+  const applyEdits = (ws: Word[]) => ws.map(w => editedWords[w.word] ? { ...w, ...editedWords[w.word], _originalKey: w.word } : w);
 
   const toggleFavorite = (word: string) => {
     setFavorites(prev => {
@@ -123,15 +141,16 @@ export default function Dictionary() {
   };
 
   const addedForLetter = addedWords.filter(w => !deleted.has(w.word) && w.word[0]?.toUpperCase() === activeLetter);
-  const favoriteWords: Word[] = applyEdits([...baseWords, ...addedWords].filter(w => favorites.has(w.word) && !deleted.has(w.word)));
-  const words = applyEdits(isFavorites ? favoriteWords : [...baseWords.filter(w => w.letter?.toUpperCase() === activeLetter && !deleted.has(w.word)), ...addedForLetter]);
+  const allWords = [...addedWords, ...baseWords].filter((w, i, arr) => arr.findIndex(x => x.word === w.word) === i);
+  const favoriteWords: Word[] = applyEdits(allWords.filter(w => favorites.has(w.word) && !deleted.has(w.word)));
+  const words = isFavorites ? favoriteWords : applyEdits([...baseWords.filter(w => w.letter?.toUpperCase() === activeLetter && !deleted.has(w.word)), ...addedForLetter]);
 
   const navBtn = (label: string, key: string, count: number) => {
     const isActive = activeLetter === key;
     return (
       <button
         key={key}
-        onClick={() => setActiveLetter(key)}
+        onClick={() => { setActiveLetter(key); setSidebarOpen(false); }}
         style={{
           width: "100%",
           display: "flex",
@@ -171,8 +190,20 @@ export default function Dictionary() {
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
       <AuthWidget />
+
+      {/* Mobile hamburger */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(o => !o)} aria-label="Menu">
+        {sidebarOpen ? "✕" : "☰"}
+      </button>
+
+      {/* Mobile overlay backdrop */}
+      <div
+        className={`sidebar-overlay${sidebarOpen ? " visible" : ""}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+
       {/* Sidebar */}
-      <aside style={{
+      <aside className={`sidebar-drawer${sidebarOpen ? " open" : ""}`} style={{
         width: "var(--sidebar-width)",
         height: "100vh",
         background: "var(--navy-light)",
@@ -182,7 +213,7 @@ export default function Dictionary() {
         position: "fixed",
         top: 0,
         left: 0,
-        zIndex: 100,
+        zIndex: 200,
         overflowY: "auto",
       }}>
         <div style={{ padding: "32px 24px 24px", borderBottom: "1px solid var(--border)" }}>
@@ -191,7 +222,7 @@ export default function Dictionary() {
             fontSize: "28px",
             fontWeight: 700,
             letterSpacing: "0.08em",
-            color: "#f5c518",
+            color: "#e8873a",
             lineHeight: 1,
           }}>BOZAR ESL</div>
         </div>
@@ -295,7 +326,7 @@ export default function Dictionary() {
       </aside>
 
       {/* Main content */}
-      <main style={{
+      <main className="main-content-area" style={{
         marginLeft: "var(--sidebar-width)",
         flex: 1,
         padding: "48px 56px 80px",
@@ -362,17 +393,21 @@ export default function Dictionary() {
               )}
             </div>
             <div style={{ display: "grid", gap: "16px" }}>
-              {words.map((word, idx) => (
-                <WordCard
-                  key={word.word}
-                  word={word}
-                  index={idx}
-                  isFavorited={favorites.has(word.word)}
-                  onToggleFavorite={toggleFavorite}
-                  onDelete={deleteWord}
-                  onEdit={editWord}
-                />
-              ))}
+              {words.map((word, idx) => {
+                // Find original key in case word was renamed via edit
+                const originalKey = (word as any)._originalKey ?? word.word;
+                return (
+                  <WordCard
+                    key={originalKey}
+                    word={word}
+                    index={idx}
+                    isFavorited={favorites.has(originalKey)}
+                    onToggleFavorite={() => toggleFavorite(originalKey)}
+                    onDelete={() => deleteWord(originalKey)}
+                    onEdit={editWord}
+                  />
+                );
+              })}
             </div>
           </section>
         )}

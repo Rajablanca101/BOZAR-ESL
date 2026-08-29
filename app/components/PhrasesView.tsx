@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { phrasalVerbs, Phrase } from "../data/phrases";
+import { useSectionSync } from "../hooks/useSectionSync";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -145,10 +146,10 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
 }
 
 export default function PhrasesView() {
-  const [deleted, setDeleted] = useState<Set<string>>(new Set());
-  const [edited, setEdited] = useState<Record<string, Phrase>>({});
-  const [added, setAdded] = useState<{ verb: string; phrase: Phrase }[]>([]);
-  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const { favorites, deleted, edited: editedRaw, added: addedRaw, toggleFavorite, deleteItem, editItem, addItem } = useSectionSync("phrases");
+  const edited = editedRaw as Record<string, Phrase>;
+  const added = addedRaw as { verb: string; phrase: Phrase }[];
+
   const [showFavorites, setShowFavorites] = useState(false);
   const [openVerb, setOpenVerb] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -157,22 +158,15 @@ export default function PhrasesView() {
   const [newDef, setNewDef] = useState("");
   const [newEx, setNewEx] = useState("");
 
-  const onDelete = (p: string) => {
-    setDeleted(prev => new Set(prev).add(p));
-    setFavorites(prev => { const next = new Set(prev); next.delete(p); return next; });
-  };
+  const onDelete = (p: string) => deleteItem(p);
   const onEdit = (original: string, updates: { phrase: string; definition: string; example: string }) => {
-    setEdited(prev => ({ ...prev, [original]: updates }));
+    editItem(original, updates);
   };
-  const onToggleFavorite = (p: string) => setFavorites(prev => {
-    const next = new Set(prev);
-    next.has(p) ? next.delete(p) : next.add(p);
-    return next;
-  });
+  const onToggleFavorite = (p: string) => toggleFavorite(p);
 
   const saveNew = () => {
     if (!newPhrase.trim()) return;
-    setAdded(prev => [...prev, { verb: newVerb.trim() || "Custom", phrase: { phrase: newPhrase.trim(), definition: newDef.trim(), example: newEx.trim() } }]);
+    addItem({ verb: newVerb.trim() || "Custom", phrase: { phrase: newPhrase.trim(), definition: newDef.trim(), example: newEx.trim() } });
     setNewVerb(""); setNewPhrase(""); setNewDef(""); setNewEx("");
     setAdding(false);
   };

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { diminutives, surprisingDiminutives, DiminutiveEntry } from "../data/diminutives";
+import { useSectionSync } from "../hooks/useSectionSync";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -136,31 +137,24 @@ function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFav
 }
 
 export default function DiminutivesView() {
-  const [deleted, setDeleted] = useState<Set<string>>(new Set());
-  const [edited, setEdited] = useState<Record<string, DiminutiveEntry>>({});
-  const [added, setAdded] = useState<DiminutiveEntry[]>([]);
-  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const { favorites, deleted, edited: editedRaw, added: addedRaw, toggleFavorite, deleteItem, editItem, addItem } = useSectionSync("diminutives");
+  const edited = editedRaw as Record<string, DiminutiveEntry>;
+  const added = addedRaw as DiminutiveEntry[];
+
   const [showFavorites, setShowFavorites] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newNick, setNewNick] = useState("");
 
-  const onDelete = (name: string) => {
-    setDeleted(prev => new Set(prev).add(name));
-    setFavorites(prev => { const next = new Set(prev); next.delete(name); return next; });
-  };
+  const onDelete = (name: string) => deleteItem(name);
   const onEdit = (original: string, updates: { fullName: string; nicknames: string }) => {
-    setEdited(prev => ({ ...prev, [original]: updates }));
+    editItem(original, updates);
   };
-  const onToggleFavorite = (name: string) => setFavorites(prev => {
-    const next = new Set(prev);
-    next.has(name) ? next.delete(name) : next.add(name);
-    return next;
-  });
+  const onToggleFavorite = (name: string) => toggleFavorite(name);
 
   const saveNew = () => {
     if (!newName.trim()) return;
-    setAdded(prev => [...prev, { fullName: newName.trim(), nicknames: newNick.trim() }]);
+    addItem({ fullName: newName.trim(), nicknames: newNick.trim() });
     setNewName(""); setNewNick("");
     setAdding(false);
   };

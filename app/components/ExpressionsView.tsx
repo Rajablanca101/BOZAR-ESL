@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { expressionSections, Expression, ExpressionSection } from "../data/expressionsData";
-import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useSectionSync } from "../hooks/useSectionSync";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -105,18 +105,14 @@ export default function ExpressionsView() {
       .catch(() => {});
   }, []);
 
-  const [deletedArr, setDeletedArr] = useLocalStorage<number[]>("expr_deleted", []);
-  const deleted = new Set(deletedArr);
-  const setDeleted = (fn: (prev: Set<number>) => Set<number>) =>
-    setDeletedArr(prev => [...fn(new Set(prev))]);
+  const { favorites: favSet, deleted: delSet, edited: editedRaw, added: addedRaw, toggleFavorite, deleteItem, editItem, addItem } = useSectionSync("expressions");
+  const edited = editedRaw as Record<number, Expression>;
+  const added = addedRaw as Expression[];
 
-  const [edited, setEdited] = useLocalStorage<Record<number, Expression>>("expr_edited", {});
-  const [added, setAdded] = useLocalStorage<Expression[]>("expr_added", []);
+  // Convert string-keyed sets back to number-keyed for this view
+  const deleted = new Set([...delSet].map(Number));
+  const favorites = new Set([...favSet].map(Number));
 
-  const [favArr, setFavArr] = useLocalStorage<number[]>("expr_favorites", []);
-  const favorites = new Set(favArr);
-  const setFavorites = (fn: (prev: Set<number>) => Set<number>) =>
-    setFavArr(prev => [...fn(new Set(prev))]);
   const [showFavorites, setShowFavorites] = useState(false);
   const [adding, setAdding] = useState(false);
   const [newPhrase, setNewPhrase] = useState("");
@@ -125,23 +121,17 @@ export default function ExpressionsView() {
   const toggleSection = (title: string) =>
     setOpenSection(prev => prev === title ? null : title);
 
-  const onDelete = (i: number) => {
-    setDeleted(prev => new Set(prev).add(i));
-    setFavorites(prev => { const next = new Set(prev); next.delete(i); return next; });
-  };
   const allExpressions = [...baseExpressions, ...added];
+
+  const onDelete = (i: number) => deleteItem(String(i));
   const onEdit = (i: number, updates: { phrase: string }) => {
-    setEdited(prev => ({ ...prev, [i]: { ...allExpressions[i], ...updates } }));
+    editItem(String(i), { ...allExpressions[i], ...updates });
   };
-  const onToggleFavorite = (i: number) => setFavorites(prev => {
-    const next = new Set(prev);
-    next.has(i) ? next.delete(i) : next.add(i);
-    return next;
-  });
+  const onToggleFavorite = (i: number) => toggleFavorite(String(i));
 
   const saveNew = () => {
     if (!newPhrase.trim()) return;
-    setAdded(prev => [...prev, { phrase: newPhrase.trim() }]);
+    addItem({ phrase: newPhrase.trim() });
     setNewPhrase("");
     setAdding(false);
   };
