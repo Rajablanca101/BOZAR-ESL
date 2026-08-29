@@ -168,11 +168,6 @@ export default function GrammarView() {
         <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", textTransform: "uppercase", letterSpacing: "0.08em" }}>GRAMMAR</span>
         <div style={{ marginLeft: "auto", display: "flex", gap: "8px" }}>
           <button
-            onClick={() => setShowFavorites(p => !p)}
-            style={{ background: "none", border: `1px solid ${showFavorites ? "#4caf50" : "var(--border)"}`, borderRadius: "4px", color: showFavorites ? "#4caf50" : "var(--text-muted)", fontFamily: font, fontSize: "18px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
-            title={showFavorites ? "Show all" : "Show favorites"}
-          >{showFavorites ? "♥" : "♡"}</button>
-          <button
             onClick={() => setAdding(true)}
             style={{ background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
             onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
@@ -181,6 +176,16 @@ export default function GrammarView() {
           >+</button>
         </div>
       </div>
+
+      <button
+        onClick={() => setShowFavorites(v => !v)}
+        style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px", background: showFavorites ? "rgba(76,175,80,0.1)" : "transparent", border: "1px solid " + (showFavorites ? "#4caf50" : "var(--border)"), borderRadius: "4px", padding: "8px 18px", cursor: "pointer", transition: "all 0.2s" }}
+      >
+        <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
+        <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
+          Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
+        </span>
+      </button>
 
       {/* Topics */}
       <div style={{ display: "grid", gap: "0" }}>
