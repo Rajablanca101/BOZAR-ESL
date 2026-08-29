@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { grammarTopics, GrammarTopic } from "../data/grammar";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -33,14 +34,14 @@ function serializeTopicContent(topic: GrammarTopic): string {
 
 export default function GrammarView() {
   const [openTopic, setOpenTopic] = useState<string | null>(null);
-  const [customNotes, setCustomNotes] = useState<CustomNote[]>([]);
+  const [customNotes, setCustomNotes] = useLocalStorage<CustomNote[]>("grammar_notes", []);
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
-  const [topicOverrides, setTopicOverrides] = useState<Record<string, { title: string; content: string }>>({});
+  const [topicOverrides, setTopicOverrides] = useLocalStorage<Record<string, { title: string; content: string }>>("grammar_overrides", {});
 
   const toggle = (id: string) => {
     setOpenTopic(prev => prev === id ? null : id);
