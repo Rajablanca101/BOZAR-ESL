@@ -201,7 +201,7 @@ export default function GrammarView() {
                   onClick={() => toggle(topic.id)}
                   style={{ flex: 1, display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
                 >
-                  <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
+                  <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: favorites.has(topic.id) ? "#90ee90" : "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
                 <button
@@ -264,7 +264,7 @@ export default function GrammarView() {
                         <div key={si}>
                           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
                             {(sub.title || subOverride?.title) && (
-                              <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", letterSpacing: "0.03em" }}>
+                              <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: favorites.has(subKey) ? "#90ee90" : "#7ec8e3", letterSpacing: "0.03em" }}>
                                 {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
                               </div>
                             )}
