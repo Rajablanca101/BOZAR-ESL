@@ -264,7 +264,7 @@ export default function GrammarView() {
                         <div key={si}>
                           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
                             {(sub.title || subOverride?.title) && (
-                              <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: showFavorites && favorites.has(subKey) ? "#90ee90" : "#7ec8e3", letterSpacing: "0.03em" }}>
+                              <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: showFavorites && (favorites.has(subKey) || favorites.has(topic.id)) ? "#90ee90" : "#7ec8e3", letterSpacing: "0.03em" }}>
                                 {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
                               </div>
                             )}
