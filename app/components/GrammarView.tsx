@@ -190,7 +190,7 @@ export default function GrammarView() {
       {/* Topics */}
       <div style={{ display: "grid", gap: "0" }}>
         {displayTopics.map(topic => {
-          const isOpen = openTopic === topic.id;
+          const isOpen = showFavorites || openTopic === topic.id;
           const isCustom = topic._custom === true;
 
           return (
