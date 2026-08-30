@@ -17,13 +17,13 @@ const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
 export default function Dictionary() {
   const [baseWords, setBaseWords] = useState(eslWords);
-  const [activeLetter, setActiveLetter] = useState("A");
+  const [activeLetter, setActiveLetter] = useState("GRAMMAR");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [favArr, setFavArr] = useLocalStorage<string[]>("dict_favorites", []);
   const favorites = new Set(favArr);
   const setFavorites = (fn: (prev: Set<string>) => Set<string>) =>
     setFavArr(prev => [...fn(new Set(prev))]);
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>("grammar");
   const toggleSection = (name: string) => { setActiveSection(prev => prev === name ? null : name); setSidebarOpen(false); };
   const vocabOpen = activeSection === "vocab";
   const phrasesOpen = activeSection === "phrasalverbs";
