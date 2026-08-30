@@ -110,6 +110,9 @@ export default function FoodView() {
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newMeanings, setNewMeanings] = useState("");
+  const [newSubsection, setNewSubsection] = useState("Spices");
+  const [openSub, setOpenSub] = useState<string | null>(null);
+  const toggleSub = (sub: string) => setOpenSub(prev => prev === sub ? null : sub);
 
   const onDelete = (name: string) => deleteItem(name);
   const onEdit = (original: string, updates: { name: string; meanings: string; subsection: string }) => {
@@ -119,7 +122,7 @@ export default function FoodView() {
 
   const saveNew = () => {
     if (!newName.trim()) return;
-    addItem({ name: newName.trim(), meanings: newMeanings.trim(), subsection: "Spices and Fish" });
+    addItem({ name: newName.trim(), meanings: newMeanings.trim(), subsection: newSubsection });
     setNewName(""); setNewMeanings("");
     setAdding(false);
   };
@@ -143,6 +146,13 @@ export default function FoodView() {
                 <input value={value} onChange={e => setter(e.target.value)} style={inputStyle} />
               </div>
             ))}
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Category</label>
+              <select value={newSubsection} onChange={e => setNewSubsection(e.target.value)} style={inputStyle}>
+                <option value="Spices">Spices</option>
+                <option value="Fish">Fish</option>
+              </select>
+            </div>
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
               <button onClick={() => setAdding(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
               <button onClick={saveNew} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Add</button>
@@ -175,32 +185,44 @@ export default function FoodView() {
       {showFavorites && favoriteItems.length === 0 ? (
         <p style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)", fontStyle: "italic" }}>No favorites yet.</p>
       ) : (
-        subsections.map(sub => (
-          <div key={sub} style={{ marginBottom: "24px" }}>
-            <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", letterSpacing: "0.03em", marginBottom: "10px" }}>{sub}</div>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr>
-                  <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Name</th>
-                  <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Meanings</th>
-                  <th style={{ borderBottom: "1px solid var(--border)" }} />
-                </tr>
-              </thead>
-              <tbody>
-                {displayed.filter(r => r.subsection === sub).map((row, i) => (
-                  <Row
-                    key={i}
-                    row={row}
-                    isFavorited={favorites.has(row.name)}
-                    onToggleFavorite={() => onToggleFavorite(row.name)}
-                    onDelete={onDelete}
-                    onEdit={onEdit}
-                  />
-                ))}
-              </tbody>
-            </table>
+        subsections.map(sub => {
+          const isSubOpen = openSub === sub;
+          const count = displayed.filter(r => r.subsection === sub).length;
+          return (
+          <div key={sub} style={{ marginBottom: "12px", borderBottom: "1px solid var(--border)" }}>
+            <button
+              onClick={() => toggleSub(sub)}
+              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", gap: "8px", padding: "12px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
+            >
+              <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "#7ec8e3", letterSpacing: "0.03em" }}>{sub} ({count})</span>
+              <span style={{ display: "inline-block", transform: isSubOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isSubOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
+            </button>
+            {isSubOpen && (
+              <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "16px" }}>
+                <thead>
+                  <tr>
+                    <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Name</th>
+                    <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Meanings</th>
+                    <th style={{ borderBottom: "1px solid var(--border)" }} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {displayed.filter(r => r.subsection === sub).map((row, i) => (
+                    <Row
+                      key={i}
+                      row={row}
+                      isFavorited={favorites.has(row.name)}
+                      onToggleFavorite={() => onToggleFavorite(row.name)}
+                      onDelete={onDelete}
+                      onEdit={onEdit}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
-        ))
+          );
+        })
       )}
     </section>
   );
