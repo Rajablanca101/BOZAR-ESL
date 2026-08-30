@@ -9,6 +9,7 @@ import TrueFalseView from "./TrueFalseView";
 import ExpressionsView from "./ExpressionsView";
 import GrammarView from "./GrammarView";
 import HomophonesView from "./HomophonesView";
+import FoodView from "./FoodView";
 import AuthWidget from "./AuthWidget";
 import { supabase } from "../lib/supabase";
 import { loadUserData, saveUserData } from "../lib/sync";
@@ -31,6 +32,7 @@ export default function Dictionary() {
   const grammarOpen = activeSection === "grammar";
   const diminutivesOpen = activeSection === "diminutives";
   const homophonesOpen = activeSection === "homophones";
+  const foodOpen = activeSection === "food";
   const phrasesOpen2 = activeSection === "phrases";
   const isExpressions = activeLetter === "EXPRESSIONS";
   const isGrammar = activeLetter === "GRAMMAR";
@@ -130,6 +132,7 @@ export default function Dictionary() {
   const isFavorites = activeLetter === "FAVORITES";
   const isDiminutives = activeLetter === "DIMINUTIVES";
   const isHomophones = activeLetter === "HOMOPHONES";
+  const isFood = activeLetter === "FOOD";
   const isPhrases = activeLetter === "PHRASES";
   const isTrueFalse = activeLetter === "TRUEFALSE";
 
@@ -222,7 +225,7 @@ export default function Dictionary() {
             fontSize: "28px",
             fontWeight: 700,
             letterSpacing: "0.08em",
-            color: "#e8873a",
+            color: "#ffffff",
             lineHeight: 1,
           }}>BOZAR ESL</div>
         </div>
@@ -241,7 +244,7 @@ export default function Dictionary() {
 
           {/* Vocab collapsible header */}
           <button
-            onClick={() => toggleSection("vocab")}
+            onClick={() => { toggleSection("vocab"); setActiveLetter("A"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
             <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: vocabOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Vocabulary</span>
@@ -310,6 +313,17 @@ export default function Dictionary() {
               <span style={{ display: "inline-block", transform: homophonesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
           </button>
+
+          {/* Food */}
+          <button
+            onClick={() => { toggleSection("food"); setActiveLetter("FOOD"); }}
+            style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
+          >
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: foodOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Food</span>
+            <span style={{ color: foodOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
+              <span style={{ display: "inline-block", transform: foodOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+            </span>
+          </button>
         </nav>
 
 
@@ -332,7 +346,7 @@ export default function Dictionary() {
         padding: "48px 56px 80px",
         maxWidth: "1170px",
       }}>
-        {isGrammar ? <GrammarView /> : isDiminutives ? <DiminutivesView /> : isHomophones ? <HomophonesView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
+        {isGrammar ? <GrammarView /> : isDiminutives ? <DiminutivesView /> : isHomophones ? <HomophonesView /> : isFood ? <FoodView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
           <section>
             {addingWord && (
               <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
