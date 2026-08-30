@@ -201,7 +201,7 @@ export default function GrammarView() {
                   onClick={() => toggle(topic.id)}
                   style={{ flex: 1, display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
                 >
-                  <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: showFavorites && favorites.has(topic.id) ? "#90ee90" : "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
+                  <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: showFavorites ? "#90ee90" : "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
                 <button
