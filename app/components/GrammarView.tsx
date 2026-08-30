@@ -190,10 +190,10 @@ export default function GrammarView() {
         {showFavorites && (
           <button
             onClick={() => setShowFavorites(false)}
-            style={{ display: "flex", alignItems: "center", gap: "6px", background: "transparent", border: "1px solid var(--border)", borderRadius: "4px", padding: "8px 18px", cursor: "pointer", transition: "all 0.2s" }}
+            style={{ display: "flex", alignItems: "center", gap: "6px", background: "transparent", border: "1px solid #d4c5a9", borderRadius: "4px", padding: "8px 18px", cursor: "pointer", transition: "all 0.2s" }}
           >
-            <span style={{ fontSize: "16px", color: "var(--text-muted)" }}>←</span>
-            <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)" }}>Back to Main Sections</span>
+            <span style={{ fontSize: "16px", color: "#d4c5a9" }}>←</span>
+            <span style={{ fontFamily: font, fontSize: "16px", color: "#d4c5a9" }}>Back to Main Sections</span>
           </button>
         )}
       </div>
