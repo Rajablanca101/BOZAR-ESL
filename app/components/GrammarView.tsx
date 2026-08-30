@@ -177,21 +177,33 @@ export default function GrammarView() {
         </div>
       </div>
 
-      <button
-        onClick={() => setShowFavorites(v => !v)}
-        style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px", background: showFavorites ? "rgba(76,175,80,0.1)" : "transparent", border: "1px solid " + (showFavorites ? "#4caf50" : "var(--border)"), borderRadius: "4px", padding: "8px 18px", cursor: "pointer", transition: "all 0.2s" }}
-      >
-        <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
-        <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-          Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
-        </span>
-      </button>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
+        <button
+          onClick={() => setShowFavorites(v => !v)}
+          style={{ display: "flex", alignItems: "center", gap: "8px", background: showFavorites ? "rgba(76,175,80,0.1)" : "transparent", border: "1px solid " + (showFavorites ? "#4caf50" : "var(--border)"), borderRadius: "4px", padding: "8px 18px", cursor: "pointer", transition: "all 0.2s" }}
+        >
+          <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
+          <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
+            Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
+          </span>
+        </button>
+        {showFavorites && (
+          <button
+            onClick={() => setShowFavorites(false)}
+            style={{ display: "flex", alignItems: "center", gap: "6px", background: "transparent", border: "1px solid var(--border)", borderRadius: "4px", padding: "8px 18px", cursor: "pointer", transition: "all 0.2s" }}
+          >
+            <span style={{ fontSize: "16px", color: "var(--text-muted)" }}>←</span>
+            <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)" }}>Back to Main Sections</span>
+          </button>
+        )}
+      </div>
 
       {/* Topics */}
       <div style={{ display: "grid", gap: "0" }}>
         {displayTopics.map(topic => {
           const isOpen = openTopic === topic.id;
           const isCustom = topic._custom === true;
+          const savedSubCount = (topic as GrammarTopic).subsections?.filter((_, si) => favorites.has(`${topic.id}-sub-${si}`)).length ?? 0;
 
           return (
             <div key={topic.id} style={{ borderBottom: "1px solid var(--border)" }}>
@@ -201,6 +213,9 @@ export default function GrammarView() {
                   onClick={() => toggle(topic.id)}
                   style={{ flex: 1, display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", padding: "14px 0", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
                 >
+                  {showFavorites && savedSubCount > 0 && (
+                    <span style={{ fontFamily: font, fontSize: "11px", fontWeight: 700, color: "#90ee90", background: "rgba(144,238,144,0.15)", border: "1px solid rgba(144,238,144,0.4)", borderRadius: "10px", padding: "1px 7px", lineHeight: 1.6 }}>{savedSubCount}</span>
+                  )}
                   <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: showFavorites ? "#90ee90" : "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
