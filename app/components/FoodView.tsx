@@ -25,7 +25,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
   onEdit: (original: string, updates: { name: string; meanings: string; subsection: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -74,7 +74,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
         {selectMode && (
           <td style={{ padding: "10px 8px 10px 0", width: "24px" }}>
-            <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
+            <input type="checkbox" checked={!!isSelected} onChange={() => {}} onClick={e => onToggleSelect?.(e.shiftKey)} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
           </td>
         )}
         <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.name}</td>
@@ -125,6 +125,7 @@ export default function FoodView() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
+  const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
 
   const toggleSub = (sub: string) => setOpenSub(prev => prev === sub ? null : sub);
 
@@ -141,12 +142,16 @@ export default function FoodView() {
     setAdding(false);
   };
 
-  const toggleSelect = (name: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      next.has(name) ? next.delete(name) : next.add(name);
-      return next;
-    });
+  const toggleSelect = (name: string, index: number, shiftKey: boolean) => {
+    if (shiftKey && lastClickedIndex !== null) {
+      const start = Math.min(lastClickedIndex, index);
+      const end = Math.max(lastClickedIndex, index);
+      const keysInRange = displayed.slice(start, end + 1).map(r => r.name);
+      setSelected(prev => { const next = new Set(prev); keysInRange.forEach(k => next.add(k)); return next; });
+    } else {
+      setSelected(prev => { const next = new Set(prev); next.has(name) ? next.delete(name) : next.add(name); return next; });
+      setLastClickedIndex(index);
+    }
   };
 
   const deleteSelected = () => {
@@ -238,7 +243,9 @@ export default function FoodView() {
       {showFavorites && favoriteItems.length === 0 ? (
         <p style={{ fontFamily: font, fontSize: "16px", color: "var(--text-muted)", fontStyle: "italic" }}>No favorites yet.</p>
       ) : (
-        subsections.map(sub => {
+        (() => {
+          const positionMap = new Map(displayed.map((r, i) => [r.name, i]));
+          return subsections.map(sub => {
           const isSubOpen = openSub === sub;
           const count = displayed.filter(r => r.subsection === sub).length;
           return (
@@ -271,7 +278,7 @@ export default function FoodView() {
                       onEdit={onEdit}
                       selectMode={selectMode}
                       isSelected={selected.has(row.name)}
-                      onToggleSelect={() => toggleSelect(row.name)}
+                      onToggleSelect={(shiftKey) => toggleSelect(row.name, positionMap.get(row.name) ?? 0, shiftKey)}
                     />
                   ))}
                 </tbody>
@@ -279,7 +286,8 @@ export default function FoodView() {
             )}
           </div>
           );
-        })
+        });
+        })()
       )}
     </section>
   );

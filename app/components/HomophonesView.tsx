@@ -25,7 +25,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
   onEdit: (original: string, updates: { words: string; meanings: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -74,7 +74,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
         {selectMode && (
           <td style={{ padding: "10px 8px 10px 0", width: "24px" }}>
-            <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
+            <input type="checkbox" checked={!!isSelected} onChange={() => {}} onClick={e => onToggleSelect?.(e.shiftKey)} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
           </td>
         )}
         <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.words}</td>
@@ -123,6 +123,7 @@ export default function HomophonesView() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
+  const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
 
   const onDelete = (words: string) => deleteItem(words);
   const onEdit = (original: string, updates: { words: string; meanings: string }) => {
@@ -137,12 +138,16 @@ export default function HomophonesView() {
     setAdding(false);
   };
 
-  const toggleSelect = (words: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      next.has(words) ? next.delete(words) : next.add(words);
-      return next;
-    });
+  const toggleSelect = (words: string, index: number, shiftKey: boolean) => {
+    if (shiftKey && lastClickedIndex !== null) {
+      const start = Math.min(lastClickedIndex, index);
+      const end = Math.max(lastClickedIndex, index);
+      const keysInRange = displayed.slice(start, end + 1).map(r => r.words);
+      setSelected(prev => { const next = new Set(prev); keysInRange.forEach(k => next.add(k)); return next; });
+    } else {
+      setSelected(prev => { const next = new Set(prev); next.has(words) ? next.delete(words) : next.add(words); return next; });
+      setLastClickedIndex(index);
+    }
   };
 
   const deleteSelected = () => {
@@ -245,7 +250,7 @@ export default function HomophonesView() {
                 onEdit={onEdit}
                 selectMode={selectMode}
                 isSelected={selected.has(row.words)}
-                onToggleSelect={() => toggleSelect(row.words)}
+                onToggleSelect={(shiftKey) => toggleSelect(row.words, i, shiftKey)}
               />
             ))}
           </tbody>

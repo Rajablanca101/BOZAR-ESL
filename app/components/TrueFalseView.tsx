@@ -25,7 +25,7 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit, s
   onEdit: (updates: { correct: string; wrong: string; note?: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -74,7 +74,7 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit, s
 
       <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
         {selectMode && (
-          <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "3px", flexShrink: 0 }} />
+          <input type="checkbox" checked={!!isSelected} onChange={() => {}} onClick={e => onToggleSelect?.(e.shiftKey)} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "3px", flexShrink: 0 }} />
         )}
         <div style={{ position: "relative", flex: 1, paddingRight: "104px" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginBottom: "4px" }}>
@@ -135,6 +135,7 @@ export default function TrueFalseView() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
+  const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
 
   const onDelete = (i: number) => deleteItem(String(i));
   const onEdit = (i: number, updates: { correct: string; wrong: string; note?: string }) => {
@@ -149,12 +150,16 @@ export default function TrueFalseView() {
     setAdding(false);
   };
 
-  const toggleSelect = (key: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      next.has(key) ? next.delete(key) : next.add(key);
-      return next;
-    });
+  const toggleSelect = (key: string, displayIndex: number, shiftKey: boolean) => {
+    if (shiftKey && lastClickedIndex !== null) {
+      const start = Math.min(lastClickedIndex, displayIndex);
+      const end = Math.max(lastClickedIndex, displayIndex);
+      const keysInRange = displayed.slice(start, end + 1).map(({ i }) => String(i));
+      setSelected(prev => { const next = new Set(prev); keysInRange.forEach(k => next.add(k)); return next; });
+    } else {
+      setSelected(prev => { const next = new Set(prev); next.has(key) ? next.delete(key) : next.add(key); return next; });
+      setLastClickedIndex(displayIndex);
+    }
   };
 
   const deleteSelected = () => {
@@ -235,7 +240,7 @@ export default function TrueFalseView() {
       </button>
 
       <div>
-        {displayed.map(({ item, i }) => (
+        {displayed.map(({ item, i }, idx) => (
           <TrueFalseRow
             key={i}
             item={item}
@@ -245,7 +250,7 @@ export default function TrueFalseView() {
             onEdit={(updates) => onEdit(i, updates)}
             selectMode={selectMode}
             isSelected={selected.has(String(i))}
-            onToggleSelect={() => toggleSelect(String(i))}
+            onToggleSelect={(shiftKey) => toggleSelect(String(i), idx, shiftKey)}
           />
         ))}
         {showFavorites && favoriteItems.length === 0 && (

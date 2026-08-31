@@ -25,7 +25,7 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, se
   onEdit: (original: string, updates: { phrase: string; definition: string; example: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -75,7 +75,7 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, se
 
       <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
         {selectMode && (
-          <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "4px", flexShrink: 0 }} />
+          <input type="checkbox" checked={!!isSelected} onChange={() => {}} onClick={e => onToggleSelect?.(e.shiftKey)} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "4px", flexShrink: 0 }} />
         )}
         <div style={{ position: "relative", flex: 1, paddingRight: "104px" }}>
           <div style={{ display: "flex", gap: "12px", alignItems: "baseline" }}>
@@ -114,7 +114,7 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, se
   );
 }
 
-function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, isOpen, onToggle, selectMode, selected, onToggleSelect }: {
+function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, isOpen, onToggle, selectMode, selected, onToggleSelect, positionMap }: {
   verb: string;
   phrases: Phrase[];
   deleted: Set<string>;
@@ -127,7 +127,8 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
   onToggle: () => void;
   selectMode?: boolean;
   selected?: Set<string>;
-  onToggleSelect?: (p: string) => void;
+  onToggleSelect?: (p: string, shiftKey: boolean) => void;
+  positionMap?: Map<string, number>;
 }) {
   const open = isOpen;
   const visible = phrases.filter(p => !deleted.has(p.phrase)).map(p => edited[p.phrase] ?? p);
@@ -153,7 +154,7 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
             onEdit={onEdit}
             selectMode={selectMode}
             isSelected={selected?.has(phrase.phrase)}
-            onToggleSelect={() => onToggleSelect?.(phrase.phrase)}
+            onToggleSelect={(shiftKey) => onToggleSelect?.(phrase.phrase, shiftKey)}
           />
         </div>
       ))}
@@ -176,6 +177,7 @@ export default function PhrasesView() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
+  const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
 
   const onDelete = (p: string) => deleteItem(p);
   const onEdit = (original: string, updates: { phrase: string; definition: string; example: string }) => {
@@ -190,12 +192,21 @@ export default function PhrasesView() {
     setAdding(false);
   };
 
-  const toggleSelect = (p: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      next.has(p) ? next.delete(p) : next.add(p);
-      return next;
-    });
+  const toggleSelect = (p: string, shiftKey: boolean) => {
+    // Build flat list of all visible phrases for range selection
+    const flatVisible = verbGroups.flatMap(g =>
+      g.phrases.filter(ph => !deleted.has(ph.phrase)).map(ph => edited[ph.phrase] ?? ph)
+    );
+    const index = flatVisible.findIndex(ph => ph.phrase === p);
+    if (shiftKey && lastClickedIndex !== null && index !== -1) {
+      const start = Math.min(lastClickedIndex, index);
+      const end = Math.max(lastClickedIndex, index);
+      const keysInRange = flatVisible.slice(start, end + 1).map(ph => ph.phrase);
+      setSelected(prev => { const next = new Set(prev); keysInRange.forEach(k => next.add(k)); return next; });
+    } else {
+      setSelected(prev => { const next = new Set(prev); next.has(p) ? next.delete(p) : next.add(p); return next; });
+      if (index !== -1) setLastClickedIndex(index);
+    }
   };
 
   const deleteSelected = () => {
@@ -295,7 +306,7 @@ export default function PhrasesView() {
               onEdit={onEdit}
               selectMode={selectMode}
               isSelected={selected.has(phrase.phrase)}
-              onToggleSelect={() => toggleSelect(phrase.phrase)}
+              onToggleSelect={(shiftKey) => toggleSelect(phrase.phrase, shiftKey)}
             />
           ))
       ) : (

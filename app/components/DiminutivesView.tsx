@@ -25,7 +25,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
   onEdit: (original: string, updates: { fullName: string; nicknames: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -74,7 +74,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
         {selectMode && (
           <td style={{ padding: "10px 8px 10px 0", width: "24px" }}>
-            <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
+            <input type="checkbox" checked={!!isSelected} onChange={() => {}} onClick={e => onToggleSelect?.(e.shiftKey)} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
           </td>
         )}
         <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.fullName}</td>
@@ -121,7 +121,8 @@ function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFav
   onToggleFavorite: (name: string) => void;
   selectMode?: boolean;
   selected?: Set<string>;
-  onToggleSelect?: (name: string) => void;
+  onToggleSelect?: (name: string, index: number, shiftKey: boolean) => void;
+  globalOffset?: number;
 }) {
   const visible = data.filter(r => !deleted.has(r.fullName)).map(r => edited[r.fullName] ?? r);
   return (
@@ -145,7 +146,7 @@ function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFav
             onEdit={onEdit}
             selectMode={selectMode}
             isSelected={selected?.has(row.fullName)}
-            onToggleSelect={() => onToggleSelect?.(row.fullName)}
+            onToggleSelect={(shiftKey) => onToggleSelect?.(row.fullName, (globalOffset ?? 0) + i, shiftKey)}
           />
         ))}
       </tbody>
@@ -165,6 +166,7 @@ export default function DiminutivesView() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
+  const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
 
   const onDelete = (name: string) => deleteItem(name);
   const onEdit = (original: string, updates: { fullName: string; nicknames: string }) => {
@@ -179,12 +181,20 @@ export default function DiminutivesView() {
     setAdding(false);
   };
 
-  const toggleSelect = (name: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      next.has(name) ? next.delete(name) : next.add(name);
-      return next;
-    });
+  const allVisible = [...diminutives, ...surprisingDiminutives, ...added]
+    .filter(r => !deleted.has(r.fullName))
+    .map(r => edited[r.fullName] ?? r);
+
+  const toggleSelect = (name: string, index: number, shiftKey: boolean) => {
+    if (shiftKey && lastClickedIndex !== null) {
+      const start = Math.min(lastClickedIndex, index);
+      const end = Math.max(lastClickedIndex, index);
+      const keysInRange = allVisible.slice(start, end + 1).map(r => r.fullName);
+      setSelected(prev => { const next = new Set(prev); keysInRange.forEach(k => next.add(k)); return next; });
+    } else {
+      setSelected(prev => { const next = new Set(prev); next.has(name) ? next.delete(name) : next.add(name); return next; });
+      setLastClickedIndex(index);
+    }
   };
 
   const deleteSelected = () => {
@@ -288,7 +298,7 @@ export default function DiminutivesView() {
                     onEdit={onEdit}
                     selectMode={selectMode}
                     isSelected={selected.has(row.fullName)}
-                    onToggleSelect={() => toggleSelect(row.fullName)}
+                    onToggleSelect={(shiftKey) => toggleSelect(row.fullName, allVisible.findIndex(r => r.fullName === row.fullName), shiftKey)}
                   />
                 ))}
               </tbody>
@@ -296,11 +306,11 @@ export default function DiminutivesView() {
           )
       ) : (
         <>
-          <Table data={diminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} />
+          <Table data={diminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} globalOffset={0} />
           <div style={{ marginTop: "48px", marginBottom: "20px", paddingBottom: "12px", borderBottom: "1px solid var(--border)" }}>
             <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--amber)", letterSpacing: "0.05em" }}>Surprising Diminutives</span>
           </div>
-          <Table data={surprisingDiminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} />
+          <Table data={surprisingDiminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} globalOffset={diminutives.filter(r => !deleted.has(r.fullName)).length} />
         </>
       )}
     </section>
