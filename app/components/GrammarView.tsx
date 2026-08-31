@@ -34,12 +34,9 @@ function serializeTopicContent(topic: GrammarTopic): string {
 
 export default function GrammarView() {
   // added = CustomNote[], edited["__overrides__"] = Record<string, { title: string; content: string }> (topicOverrides)
-  const { added: addedRaw, edited: editedRaw, editItem, addItem, setAdded, favorites, toggleFavorite } = useSectionSync("grammar");
+  const { added: addedRaw, edited: editedRaw, editItem, setAdded, favorites, toggleFavorite, deleted: deletedSet, deleteItem, restoreItem } = useSectionSync("grammar");
   const customNotes = addedRaw as CustomNote[];
   const topicOverrides = (editedRaw["__overrides__"] as Record<string, { title: string; content: string }>) ?? {};
-  const deleted = (editedRaw["__deleted__"] as { topics?: string[]; subsections?: string[] }) ?? {};
-  const deletedTopics = new Set(deleted.topics ?? []);
-  const deletedSubsections = new Set(deleted.subsections ?? []);
 
   const setCustomNotes = (fn: (prev: CustomNote[]) => CustomNote[]) => {
     setAdded(fn(customNotes));
@@ -52,6 +49,7 @@ export default function GrammarView() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState<{ key: string; label: string; onConfirm: () => void } | null>(null);
 
   const toggle = (id: string) => {
     setOpenTopic(prev => prev === id ? null : id);
@@ -66,21 +64,28 @@ export default function GrammarView() {
     setAdding(false);
   };
 
-  const deleteNote = (id: string) => {
-    setCustomNotes(prev => prev.filter(n => n.id !== id));
-    setOpenTopic(prev => prev === id ? null : prev);
+  const confirmDeleteAction = (label: string, onConfirm: () => void) => {
+    setConfirmDelete({ key: label, label, onConfirm });
   };
 
-  const deleteSection = (topicId: string) => {
-    const updated = [...deletedTopics].concat(topicId);
-    editItem("__deleted__", { ...deleted, topics: updated });
-    setOpenTopic(prev => prev === topicId ? null : prev);
+  const deleteNote = (id: string, title: string) => {
+    confirmDeleteAction(`"${title}"`, () => {
+      setCustomNotes(prev => prev.filter(n => n.id !== id));
+      setOpenTopic(prev => prev === id ? null : prev);
+    });
   };
 
-  const deleteSubsection = (topicId: string, si: number) => {
-    const key = `${topicId}-sub-${si}`;
-    const updated = [...deletedSubsections, key];
-    editItem("__deleted__", { ...deleted, subsections: updated });
+  const deleteSection = (topicId: string, title: string) => {
+    confirmDeleteAction(`"${title}"`, () => {
+      deleteItem(topicId);
+      setOpenTopic(prev => prev === topicId ? null : prev);
+    });
+  };
+
+  const deleteSubsection = (topicId: string, si: number, title: string) => {
+    confirmDeleteAction(`"${title}"`, () => {
+      deleteItem(`${topicId}-sub-${si}`);
+    });
   };
 
   const openEdit = (topic: DisplayTopic) => {
@@ -124,10 +129,26 @@ export default function GrammarView() {
         return false;
       })
     : allTopics
-  ).filter(t => !deletedTopics.has(t.id));
+  ).filter(t => !deletedSet.has(t.id));
+
+  const deletedTopicItems = allTopics.filter(t => deletedSet.has(t.id));
 
   return (
     <section>
+      {/* Confirm delete modal */}
+      {confirmDelete && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "400px", width: "90%" }}>
+            <p style={{ fontFamily: font, fontSize: "16px", color: "var(--cream)", marginBottom: "10px" }}>Delete {confirmDelete.label}?</p>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", marginBottom: "24px" }}>This can be restored later from the deleted items list.</p>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
+              <button onClick={() => setConfirmDelete(null)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={() => { confirmDelete.onConfirm(); setConfirmDelete(null); }} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "#c0392b", border: "none", borderRadius: "3px", color: "#fff", cursor: "pointer", fontWeight: 600 }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Add modal */}
       {adding && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -214,6 +235,24 @@ export default function GrammarView() {
         )}
       </div>
 
+      {/* Deleted sections restore area */}
+      {deletedTopicItems.length > 0 && (
+        <div style={{ marginBottom: "20px", border: "1px solid rgba(224,112,112,0.3)", borderRadius: "4px", padding: "12px 16px" }}>
+          <p style={{ fontFamily: font, fontSize: "12px", color: "#e07070", textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 10px 0" }}>Deleted sections</p>
+          <div style={{ display: "grid", gap: "6px" }}>
+            {deletedTopicItems.map(t => (
+              <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <span style={{ fontFamily: font, fontSize: "13px", color: "var(--text-muted)", flex: 1 }}>{topicOverrides[t.id]?.title ?? t.title}</span>
+                <button
+                  onClick={() => restoreItem(t.id)}
+                  style={{ fontFamily: font, fontSize: "12px", padding: "3px 12px", background: "transparent", border: "1px solid rgba(144,238,144,0.4)", borderRadius: "3px", color: "#90ee90", cursor: "pointer" }}
+                >Restore</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Topics */}
       <div style={{ display: "grid", gap: "0" }}>
         {displayTopics.map(topic => {
@@ -250,7 +289,10 @@ export default function GrammarView() {
                   title="Edit section"
                 >✎</button>
                 <button
-                  onClick={() => isCustom ? deleteNote(topic.id) : deleteSection(topic.id)}
+                  onClick={() => {
+                    const title = topicOverrides[topic.id]?.title ?? topic.title;
+                    isCustom ? deleteNote(topic.id, title) : deleteSection(topic.id, title);
+                  }}
                   style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "18px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s" }}
                   onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
                   onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}
@@ -285,7 +327,7 @@ export default function GrammarView() {
                   ) : topic.subsections ? (
                     <div style={{ display: "grid", gap: "18px", marginTop: "8px" }}>
                       {topic.subsections.map((sub, si) => ({ sub, si })).filter(({ si }) =>
-                        !deletedSubsections.has(`${topic.id}-sub-${si}`) &&
+                        !deletedSet.has(`${topic.id}-sub-${si}`) &&
                         (!showFavorites || favorites.has(topic.id) || favorites.has(`${topic.id}-sub-${si}`))
                       ).map(({ sub, si }) => {
                         const subKey = `${topic.id}-sub-${si}`;
@@ -313,7 +355,10 @@ export default function GrammarView() {
                               title="Edit subsection"
                             >✎</button>
                             <button
-                              onClick={() => deleteSubsection(topic.id, si)}
+                              onClick={() => {
+                                const subTitle = topicOverrides[`${topic.id}-sub-${si}`]?.title ?? sub.title ?? `subsection ${si + 1}`;
+                                deleteSubsection(topic.id, si, subTitle);
+                              }}
                               style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "14px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s" }}
                               onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
                               onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}

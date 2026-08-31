@@ -144,6 +144,13 @@ export function useSectionSync(section: string) {
     }));
   }, [update]);
 
+  const restoreItem = useCallback((key: string) => {
+    update(prev => ({
+      ...prev,
+      deleted: prev.deleted.filter(d => d !== key),
+    }));
+  }, [update]);
+
   const editItem = useCallback((original: string, updates: unknown) => {
     update(prev => ({
       ...prev,
@@ -166,6 +173,7 @@ export function useSectionSync(section: string) {
     added: state.added,
     toggleFavorite,
     deleteItem,
+    restoreItem,
     editItem,
     addItem,
     setAdded,
