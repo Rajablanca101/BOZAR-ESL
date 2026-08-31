@@ -10,11 +10,9 @@ export interface Word {
 
 export const eslWords: Word[] = [
   // A
-  { word: "Abolish", phonetic: "", partOfSpeech: "verb", definition: "To formally put an end to a law, system, or practice.", example: "The government decided to abolish the outdated tax law.", letter: "A", arabic: "يُلغي" },
   { word: "Abrogated", phonetic: "", partOfSpeech: "verb", definition: "Formally repealed or annulled a law, right, or agreement.", example: "The treaty was abrogated after the two countries broke off relations.", letter: "A", arabic: "مُلغى" },
   { word: "Abridge", phonetic: "", partOfSpeech: "verb", definition: "To shorten a text or speech while keeping the main ideas.", example: "The editor abridged the novel for younger readers.", letter: "A", arabic: "يُختصر" },
   { word: "abrupt", phonetic: "", partOfSpeech: "adjective", definition: "Sudden and unexpected, often in an unpleasant way.", example: "His abrupt departure shocked everyone at the meeting.", letter: "A", arabic: "مفاجئ" },
-  { word: "Acquaintance", phonetic: "", partOfSpeech: "noun", definition: "A person one knows slightly but not as a close friend.", example: "She ran into an old acquaintance from college at the grocery store.", letter: "A", arabic: "معرفة" },
   { word: "acclimate", phonetic: "", partOfSpeech: "verb", definition: "To get used to a new environment or situation.", example: "It took her a few weeks to acclimate to the cold weather.", letter: "A", arabic: "يتأقلم" },
   { word: "accustomed", phonetic: "", partOfSpeech: "adjective", definition: "Familiar with something through habit or long experience.", example: "He was accustomed to waking up early every morning.", letter: "A", arabic: "معتاد" },
   { word: "Accute", phonetic: "", partOfSpeech: "adjective", definition: "Very sharp, intense, or severe in effect.", example: "She felt an accute pain in her knee after the fall.", letter: "A", arabic: "حاد" },
