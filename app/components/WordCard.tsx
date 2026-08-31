@@ -25,7 +25,7 @@ interface WordCardProps {
   onEdit: (original: string, updates: { word: string; definition: string; example: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
 }
 
 export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: WordCardProps) {
@@ -77,7 +77,7 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
 
       <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
         {selectMode && (
-          <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "4px", flexShrink: 0 }} />
+          <input type="checkbox" checked={!!isSelected} onChange={() => {}} onClick={e => onToggleSelect?.(e.shiftKey)} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "4px", flexShrink: 0 }} />
         )}
         <div className="word-row-wrapper" style={{ position: "relative", flex: 1 }}>
           <div className="word-row" style={{ display: "flex", alignItems: "baseline", paddingRight: "104px" }}>

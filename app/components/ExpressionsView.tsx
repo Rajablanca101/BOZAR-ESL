@@ -25,7 +25,7 @@ function ExpressionRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit, 
   onEdit: (updates: { phrase: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
-  onToggleSelect?: () => void;
+  onToggleSelect?: (shiftKey: boolean) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -69,7 +69,7 @@ function ExpressionRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit, 
 
       <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
         {selectMode && (
-          <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "3px", flexShrink: 0 }} />
+          <input type="checkbox" checked={!!isSelected} onChange={() => {}} onClick={e => onToggleSelect?.(e.shiftKey)} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "3px", flexShrink: 0 }} />
         )}
         <div style={{ position: "relative", flex: 1, paddingRight: "104px" }}>
           <span style={{ fontFamily: font, fontSize: "15px", color: "var(--cream)", lineHeight: 1.5 }}>{item.phrase}</span>
@@ -129,6 +129,7 @@ export default function ExpressionsView() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
+  const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
 
   const toggleSection = (title: string) =>
     setOpenSection(prev => prev === title ? null : title);
@@ -148,12 +149,16 @@ export default function ExpressionsView() {
     setAdding(false);
   };
 
-  const toggleSelect = (key: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      next.has(key) ? next.delete(key) : next.add(key);
-      return next;
-    });
+  const toggleSelect = (key: string, displayIndex: number, shiftKey: boolean) => {
+    if (shiftKey && lastClickedIndex !== null) {
+      const start = Math.min(lastClickedIndex, displayIndex);
+      const end = Math.max(lastClickedIndex, displayIndex);
+      const keysInRange = displayed.slice(start, end + 1).map(({ i }) => String(i));
+      setSelected(prev => { const next = new Set(prev); keysInRange.forEach(k => next.add(k)); return next; });
+    } else {
+      setSelected(prev => { const next = new Set(prev); next.has(key) ? next.delete(key) : next.add(key); return next; });
+      setLastClickedIndex(displayIndex);
+    }
   };
 
   const deleteSelected = () => {
@@ -243,7 +248,7 @@ export default function ExpressionsView() {
                 onEdit={(updates) => onEdit(i, updates)}
                 selectMode={selectMode}
                 isSelected={selected.has(String(i))}
-                onToggleSelect={() => toggleSelect(String(i))}
+                onToggleSelect={(shiftKey) => toggleSelect(String(i), displayed.findIndex(d => d.i === i), shiftKey)}
               />
             ))}
             {favoriteItems.length === 0 && (
@@ -285,7 +290,7 @@ export default function ExpressionsView() {
                         onEdit={(updates) => onEdit(i, updates)}
                         selectMode={selectMode}
                         isSelected={selected.has(String(i))}
-                        onToggleSelect={() => toggleSelect(String(i))}
+                        onToggleSelect={(shiftKey) => toggleSelect(String(i), displayed.findIndex(d => d.i === i), shiftKey)}
                       />
                     ))}
                   </div>
@@ -322,7 +327,7 @@ export default function ExpressionsView() {
                       onEdit={(updates) => onEdit(i, updates)}
                       selectMode={selectMode}
                       isSelected={selected.has(String(i))}
-                      onToggleSelect={() => toggleSelect(String(i))}
+                      onToggleSelect={(shiftKey) => toggleSelect(String(i), displayed.findIndex(d => d.i === i), shiftKey)}
                     />
                   ))}
                 </div>

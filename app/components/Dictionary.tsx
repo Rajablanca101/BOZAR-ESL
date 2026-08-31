@@ -108,6 +108,7 @@ export default function Dictionary() {
   const [vocabSelectMode, setVocabSelectMode] = useState(false);
   const [vocabSelected, setVocabSelected] = useState<Set<string>>(new Set());
   const [vocabConfirmBulk, setVocabConfirmBulk] = useState(false);
+  const [vocabLastClickedIndex, setVocabLastClickedIndex] = useState<number | null>(null);
   const availableLetters = getAvailableLetters();
 
   const editWord = (original: string, updates: { word: string; definition: string; example: string }) => {
@@ -132,12 +133,16 @@ export default function Dictionary() {
     setFavorites(prev => { const next = new Set(prev); next.delete(word); return next; });
   };
 
-  const toggleVocabSelect = (key: string) => {
-    setVocabSelected(prev => {
-      const next = new Set(prev);
-      next.has(key) ? next.delete(key) : next.add(key);
-      return next;
-    });
+  const toggleVocabSelect = (key: string, index: number, shiftKey: boolean) => {
+    if (shiftKey && vocabLastClickedIndex !== null) {
+      const start = Math.min(vocabLastClickedIndex, index);
+      const end = Math.max(vocabLastClickedIndex, index);
+      const keysInRange = words.slice(start, end + 1).map(w => (w as any)._originalKey ?? w.word);
+      setVocabSelected(prev => { const next = new Set(prev); keysInRange.forEach(k => next.add(k)); return next; });
+    } else {
+      setVocabSelected(prev => { const next = new Set(prev); next.has(key) ? next.delete(key) : next.add(key); return next; });
+      setVocabLastClickedIndex(index);
+    }
   };
 
   const deleteVocabSelected = () => {
@@ -460,7 +465,7 @@ export default function Dictionary() {
                     onEdit={editWord}
                     selectMode={vocabSelectMode}
                     isSelected={vocabSelected.has(originalKey)}
-                    onToggleSelect={() => toggleVocabSelect(originalKey)}
+                    onToggleSelect={(shiftKey) => toggleVocabSelect(originalKey, idx, shiftKey)}
                   />
                 );
               })}

@@ -111,7 +111,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
   );
 }
 
-function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, selectMode, selected, onToggleSelect }: {
+function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, selectMode, selected, onToggleSelect, globalOffset }: {
   data: DiminutiveEntry[];
   deleted: Set<string>;
   edited: Record<string, DiminutiveEntry>;
