@@ -2,6 +2,7 @@ export interface Phrase {
   phrase: string;
   definition: string;
   example: string;
+  phase?: string;
   common?: boolean;
 }
 
