@@ -55,24 +55,52 @@ export default function GrammarView() {
     setOpenTopic(prev => prev === id ? null : id);
   };
 
-  const heartLevel = (key: string) => {
+  const starLevel = (key: string) => {
     if (favorites.has(key + "__2")) return 2;
     if (favorites.has(key)) return 1;
     return 0;
   };
 
-  const isFav = (key: string) => heartLevel(key) > 0;
+  const isFav = (key: string) => starLevel(key) > 0;
 
-  const cycleHeart = (key: string) => {
-    const level = heartLevel(key);
-    if (level === 0) {
-      toggleFavorite(key);
-    } else if (level === 1) {
-      toggleFavorite(key);
-      toggleFavorite(key + "__2");
-    } else {
-      toggleFavorite(key + "__2");
-    }
+  const setStarLevel = (key: string, newLevel: number) => {
+    const current = starLevel(key);
+    if (current === 1) toggleFavorite(key);
+    if (current === 2) toggleFavorite(key + "__2");
+    if (newLevel === 1) toggleFavorite(key);
+    if (newLevel === 2) toggleFavorite(key + "__2");
+  };
+
+  const clickStar1 = (key: string) => {
+    const level = starLevel(key);
+    setStarLevel(key, level === 1 ? 0 : 1);
+  };
+
+  const clickStar2 = (key: string) => {
+    const level = starLevel(key);
+    setStarLevel(key, level === 2 ? 1 : 2);
+  };
+
+  const StarButtons = ({ id, size = "16px" }: { id: string; size?: string }) => {
+    const level = starLevel(id);
+    return (
+      <>
+        <button
+          onClick={() => clickStar1(id)}
+          style={{ background: "none", border: "none", color: level >= 1 ? "#f5c518" : "var(--text-muted)", cursor: "pointer", fontSize: size, padding: "2px 1px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+          title={level >= 1 ? "Remove first star" : "Add one star"}
+        >{level >= 1 ? "★" : "☆"}</button>
+        <button
+          onClick={() => clickStar2(id)}
+          style={{ background: "none", border: "none", color: level >= 2 ? "#f5c518" : "var(--text-muted)", cursor: "pointer", fontSize: size, padding: "2px 1px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+          title={level >= 2 ? "Remove second star" : "Add second star"}
+        >{level >= 2 ? "★" : "☆"}</button>
+      </>
+    );
   };
 
   const saveNote = () => {
@@ -294,13 +322,7 @@ export default function GrammarView() {
                   <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: showFavorites ? "#90ee90" : "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
-                <button
-                  onClick={() => cycleHeart(topic.id)}
-                  style={{ background: "none", border: "none", color: isFav(topic.id) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "16px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
-                  title={heartLevel(topic.id) === 0 ? "Add to favorites" : heartLevel(topic.id) === 1 ? "Add second heart" : "Remove from favorites"}
-                >{heartLevel(topic.id) === 2 ? "♥♥" : heartLevel(topic.id) === 1 ? "♥" : "♡"}</button>
+                <StarButtons id={topic.id} size="16px" />
                 <button
                   onClick={() => openEdit(topic)}
                   style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "14px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
@@ -360,13 +382,7 @@ export default function GrammarView() {
                                 {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
                               </div>
                             )}
-                            <button
-                              onClick={() => cycleHeart(subKey)}
-                              style={{ background: "none", border: "none", color: isFav(subKey) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
-                              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
-                              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
-                              title={heartLevel(subKey) === 0 ? "Add to favorites" : heartLevel(subKey) === 1 ? "Add second heart" : "Remove from favorites"}
-                            >{heartLevel(subKey) === 2 ? "♥♥" : heartLevel(subKey) === 1 ? "♥" : "♡"}</button>
+                            <StarButtons id={subKey} size="13px" />
                             <button
                               onClick={() => openSubEdit(topic.id, si, sub)}
                               style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, opacity: 0.6, transition: "opacity 0.2s, transform 0.15s" }}
