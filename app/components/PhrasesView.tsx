@@ -23,7 +23,7 @@ function PhraseRow({ phrase, starLevel, onStarClick, onDelete, onEdit, selectMod
   starLevel: 0 | 1 | 2;
   onStarClick: (star: 1 | 2) => void;
   onDelete: (p: string) => void;
-  onEdit: (original: string, updates: { phrase: string; definition: string; example: string; phase?: string }) => void;
+  onEdit: (original: string, updates: { phrase: string; definition: string; example: string }) => void;
   selectMode?: boolean;
   isSelected?: boolean;
   onToggleSelect?: (shiftKey: boolean) => void;
@@ -33,13 +33,11 @@ function PhraseRow({ phrase, starLevel, onStarClick, onDelete, onEdit, selectMod
   const [editPhrase, setEditPhrase] = useState(phrase.phrase);
   const [editDef, setEditDef] = useState(phrase.definition);
   const [editEx, setEditEx] = useState(phrase.example);
-  const [editPhase, setEditPhase] = useState(phrase.phase ?? "");
 
   const openEdit = () => {
     setEditPhrase(phrase.phrase);
     setEditDef(phrase.definition);
     setEditEx(phrase.example);
-    setEditPhase(phrase.phase ?? "");
     setEditing(true);
   };
 
@@ -62,7 +60,7 @@ function PhraseRow({ phrase, starLevel, onStarClick, onDelete, onEdit, selectMod
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
             <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Edit Phrase</p>
-            {([["Phrase", editPhrase, setEditPhrase], ["Definition", editDef, setEditDef], ["Example", editEx, setEditEx], ["Phase", editPhase, setEditPhase]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
+            {([["Phrase", editPhrase, setEditPhrase], ["Definition", editDef, setEditDef], ["Example", editEx, setEditEx]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
               <div key={label} style={{ marginBottom: "16px" }}>
                 <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>{label}</label>
                 <input value={value} onChange={e => setter(e.target.value)} style={inputStyle} />
@@ -70,7 +68,7 @@ function PhraseRow({ phrase, starLevel, onStarClick, onDelete, onEdit, selectMod
             ))}
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
               <button onClick={() => setEditing(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
-              <button onClick={() => { onEdit(phrase.phrase, { phrase: editPhrase, definition: editDef, example: editEx, phase: editPhase.trim() || undefined }); setEditing(false); }} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Save</button>
+              <button onClick={() => { onEdit(phrase.phrase, { phrase: editPhrase, definition: editDef, example: editEx }); setEditing(false); }} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Save</button>
             </div>
           </div>
         </div>
@@ -84,7 +82,6 @@ function PhraseRow({ phrase, starLevel, onStarClick, onDelete, onEdit, selectMod
           <div style={{ display: "flex", gap: "12px", alignItems: "baseline" }}>
             <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: phrase.common ? "#FFD700" : "var(--cream)", minWidth: "160px", flexShrink: 0, textTransform: "capitalize" }}>{phrase.phrase}</span>
             <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{phrase.definition}</span>
-            {phrase.phase && <span style={{ fontFamily: font, fontSize: "12px", color: "#7ec8e3", background: "rgba(126,200,227,0.12)", border: "1px solid rgba(126,200,227,0.3)", borderRadius: "10px", padding: "1px 8px", flexShrink: 0 }}>{phrase.phase}</span>}
           </div>
           <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "172px" }}>"{phrase.example}"</p>
           <div style={{ position: "absolute", top: "0", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
@@ -112,15 +109,17 @@ function PhraseRow({ phrase, starLevel, onStarClick, onDelete, onEdit, selectMod
   );
 }
 
-function VerbGroup({ verb, phrases, deleted, edited, getStarLevel, onDelete, onEdit, onStarClick, isOpen, onToggle, selectMode, selected, onToggleSelect, positionMap }: {
+function VerbGroup({ verb, phase, phrases, deleted, edited, getStarLevel, onDelete, onEdit, onStarClick, onEditPhase, isOpen, onToggle, selectMode, selected, onToggleSelect, positionMap }: {
   verb: string;
+  phase?: string;
   phrases: Phrase[];
   deleted: Set<string>;
   edited: Record<string, Phrase>;
   getStarLevel: (key: string) => 0 | 1 | 2;
   onDelete: (p: string) => void;
-  onEdit: (original: string, updates: { phrase: string; definition: string; example: string; phase?: string }) => void;
+  onEdit: (original: string, updates: { phrase: string; definition: string; example: string }) => void;
   onStarClick: (p: string, star: 1 | 2) => void;
+  onEditPhase: (verb: string, phase: string) => void;
   isOpen: boolean;
   onToggle: () => void;
   selectMode?: boolean;
@@ -128,20 +127,47 @@ function VerbGroup({ verb, phrases, deleted, edited, getStarLevel, onDelete, onE
   onToggleSelect?: (p: string, shiftKey: boolean) => void;
   positionMap?: Map<string, number>;
 }) {
+  const [editingPhase, setEditingPhase] = useState(false);
+  const [phaseInput, setPhaseInput] = useState(phase ?? "");
   const open = isOpen;
   const visible = phrases.filter(p => !deleted.has(p.phrase)).map(p => edited[p.phrase] ?? p);
   if (visible.length === 0) return null;
   return (
     <div style={{ marginBottom: "4px" }}>
-      <button
-        onClick={onToggle}
-        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "flex-start", gap: "8px", padding: "10px 0", background: "transparent", border: "none", borderBottom: "2px solid var(--border)", cursor: "pointer" }}
-      >
-        <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 700, color: open ? "#90ee90" : "#d4c5a9" }}>{verb}</span>
-        <span style={{ color: open ? "#90ee90" : "var(--text-muted)", fontSize: "16px", fontWeight: 300 }}>
-          <span style={{ display: "inline-block", transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
-        </span>
-      </button>
+      <div style={{ display: "flex", alignItems: "center", borderBottom: "2px solid var(--border)" }}>
+        <button
+          onClick={onToggle}
+          style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "flex-start", gap: "8px", padding: "10px 0", background: "transparent", border: "none", cursor: "pointer" }}
+        >
+          <span style={{ fontFamily: font, fontSize: "18px", fontWeight: 700, color: open ? "#90ee90" : "#d4c5a9" }}>{verb}</span>
+          {phase && !editingPhase && <span style={{ fontFamily: font, fontSize: "12px", color: "#7ec8e3", background: "rgba(126,200,227,0.12)", border: "1px solid rgba(126,200,227,0.3)", borderRadius: "10px", padding: "1px 8px" }}>{phase}</span>}
+          <span style={{ color: open ? "#90ee90" : "var(--text-muted)", fontSize: "16px", fontWeight: 300 }}>
+            <span style={{ display: "inline-block", transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
+          </span>
+        </button>
+        {editingPhase ? (
+          <span style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            <input
+              value={phaseInput}
+              onChange={e => setPhaseInput(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") { onEditPhase(verb, phaseInput.trim()); setEditingPhase(false); } if (e.key === "Escape") setEditingPhase(false); }}
+              autoFocus
+              placeholder="Phase…"
+              style={{ fontFamily: font, fontSize: "13px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "3px 8px", width: "120px" }}
+            />
+            <button onClick={() => { onEditPhase(verb, phaseInput.trim()); setEditingPhase(false); }} style={{ fontFamily: font, fontSize: "12px", padding: "3px 10px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer" }}>Save</button>
+            <button onClick={() => setEditingPhase(false)} style={{ fontFamily: font, fontSize: "12px", padding: "3px 10px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-muted)", cursor: "pointer" }}>✕</button>
+          </span>
+        ) : (
+          <button
+            onClick={() => { setPhaseInput(phase ?? ""); setEditingPhase(true); }}
+            style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "4px 6px", opacity: 0.6, transition: "opacity 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.opacity = "1"; }}
+            onMouseLeave={e => { e.currentTarget.style.opacity = "0.6"; }}
+            title={phase ? "Edit phase" : "Add phase"}
+          >{phase ? "✎" : "+ phase"}</button>
+        )}
+      </div>
       {open && visible.map(phrase => (
         <div key={phrase.phrase} style={{ paddingLeft: "24px" }}>
           <PhraseRow
@@ -172,7 +198,6 @@ export default function PhrasesView() {
   const [newPhrase, setNewPhrase] = useState("");
   const [newDef, setNewDef] = useState("");
   const [newEx, setNewEx] = useState("");
-  const [newPhase, setNewPhase] = useState("");
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
@@ -181,6 +206,11 @@ export default function PhrasesView() {
   const onDelete = (p: string) => deleteItem(p);
   const onEdit = (original: string, updates: { phrase: string; definition: string; example: string }) => {
     editItem(original, updates);
+  };
+
+  const verbPhases = (editedRaw["__verbPhases__"] as Record<string, string>) ?? {};
+  const onEditPhase = (verb: string, phase: string) => {
+    editItem("__verbPhases__", { ...verbPhases, [verb]: phase });
   };
   const onToggleFavorite = (p: string) => toggleFavorite(p);
 
@@ -201,8 +231,8 @@ export default function PhrasesView() {
 
   const saveNew = () => {
     if (!newPhrase.trim()) return;
-    addItem({ verb: newVerb.trim() || "Custom", phrase: { phrase: newPhrase.trim(), definition: newDef.trim(), example: newEx.trim(), phase: newPhase.trim() || undefined } });
-    setNewVerb(""); setNewPhrase(""); setNewDef(""); setNewEx(""); setNewPhase("");
+    addItem({ verb: newVerb.trim() || "Custom", phrase: { phrase: newPhrase.trim(), definition: newDef.trim(), example: newEx.trim() } });
+    setNewVerb(""); setNewPhrase(""); setNewDef(""); setNewEx("");
     setAdding(false);
   };
 
@@ -261,7 +291,7 @@ export default function PhrasesView() {
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
             <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Add Phrasal Verb</p>
-            {([["Verb (e.g. break)", newVerb, setNewVerb], ["Phrase", newPhrase, setNewPhrase], ["Definition", newDef, setNewDef], ["Example", newEx, setNewEx], ["Phase", newPhase, setNewPhase]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
+            {([["Verb (e.g. break)", newVerb, setNewVerb], ["Phrase", newPhrase, setNewPhrase], ["Definition", newDef, setNewDef], ["Example", newEx, setNewEx]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
               <div key={label} style={{ marginBottom: "16px" }}>
                 <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>{label}</label>
                 <input value={value} onChange={e => setter(e.target.value)} style={inputStyle} />
@@ -276,7 +306,7 @@ export default function PhrasesView() {
       )}
 
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
-        <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", lineHeight: 0.9, opacity: 0.9 }}>PHRASAL VERBS</span>
+        <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", lineHeight: 0.9, opacity: 0.9 }}>EVERYDAY</span>
         {selectMode && selected.size > 0 && (
           <button
             onClick={() => setConfirmBulk(true)}
@@ -329,6 +359,7 @@ export default function PhrasesView() {
           <VerbGroup
             key={group.verb}
             verb={group.verb}
+            phase={verbPhases[group.verb] || group.phase || undefined}
             phrases={group.phrases}
             deleted={deleted}
             edited={edited}
@@ -336,6 +367,7 @@ export default function PhrasesView() {
             onDelete={onDelete}
             onEdit={onEdit}
             onStarClick={handleStarClick}
+            onEditPhase={onEditPhase}
             isOpen={openVerb === group.verb}
             onToggle={() => setOpenVerb(prev => prev === group.verb ? null : group.verb)}
             selectMode={selectMode}

@@ -2,12 +2,12 @@ export interface Phrase {
   phrase: string;
   definition: string;
   example: string;
-  phase?: string;
   common?: boolean;
 }
 
 export interface PhrasalVerbGroup {
   verb: string;
+  phase?: string;
   phrases: Phrase[];
 }
 
