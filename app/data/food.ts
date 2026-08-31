@@ -2,6 +2,7 @@ export interface FoodEntry {
   name: string;
   meanings: string;
   subsection: string;
+  example?: string;
 }
 
 export const food: FoodEntry[] = [
@@ -15,10 +16,10 @@ export const food: FoodEntry[] = [
   { name: "tuna", meanings: "a firm, meaty fish often eaten grilled or raw", subsection: "Fish" },
   { name: "trout", meanings: "a freshwater fish with delicate flavor", subsection: "Fish" },
   { name: "sardine", meanings: "a small, oily fish often eaten canned", subsection: "Fish" },
-  { name: "spoiled", meanings: "general term for food that has gone bad due to bacteria or time — can apply to any food (milk, meat, leftovers)", subsection: "Bad Food" },
-  { name: "rancid", meanings: "specifically for fats and oils that have oxidized and developed a sharp, unpleasant smell — butter, nuts, cooking oil", subsection: "Bad Food" },
-  { name: "moldy", meanings: "food that has visible mold (fuzzy growth) on the surface — bread, cheese, fruit", subsection: "Bad Food" },
-  { name: "stale", meanings: "food that has lost its freshness and become dry or hard, but is not necessarily unsafe — bread, crackers, chips", subsection: "Bad Food" },
-  { name: "rotten", meanings: "strongly decayed, often with a bad smell and changed texture — usually fruit, vegetables, or meat at an advanced stage", subsection: "Bad Food" },
-  { name: "overripe", meanings: "fruit or vegetable that is past its peak ripeness — still edible but soft, very sweet, or mushy (e.g. overripe banana)", subsection: "Bad Food" },
+  { name: "Spoiled", meanings: "general term for food that has gone bad due to bacteria or time — can apply to any food (milk, meat, leftovers)", subsection: "Bad Food", example: "The milk smelled sour — it had spoiled overnight." },
+  { name: "Rancid", meanings: "specifically for fats and oils that have oxidized and developed a sharp, unpleasant smell — butter, nuts, cooking oil", subsection: "Bad Food", example: "The butter left out on the counter had gone rancid." },
+  { name: "Moldy", meanings: "food that has visible mold (fuzzy growth) on the surface — bread, cheese, fruit", subsection: "Bad Food", example: "She threw away the moldy bread she found at the back of the cabinet." },
+  { name: "Stale", meanings: "food that has lost its freshness and become dry or hard, but is not necessarily unsafe — bread, crackers, chips", subsection: "Bad Food", example: "The crackers tasted stale because the bag wasn't sealed properly." },
+  { name: "Rotten", meanings: "strongly decayed, often with a bad smell and changed texture — usually fruit, vegetables, or meat at an advanced stage", subsection: "Bad Food", example: "The rotten tomatoes filled the kitchen with a terrible smell." },
+  { name: "Overripe", meanings: "fruit or vegetable that is past its peak ripeness — still edible but soft, very sweet, or mushy (e.g. overripe banana)", subsection: "Bad Food", example: "She used the overripe bananas to make banana bread." },
 ];
