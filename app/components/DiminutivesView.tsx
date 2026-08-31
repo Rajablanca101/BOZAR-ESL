@@ -281,7 +281,7 @@ export default function DiminutivesView() {
       >
         <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
         <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-          Favorites{[...favorites].filter(k => !k.endsWith("__2")).length > 0 ? ` (${[...favorites].filter(k => !k.endsWith("__2")).length})` : ""}
+          Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
         </span>
       </button>
 

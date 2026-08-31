@@ -245,7 +245,7 @@ export default function TrueFalseView() {
       >
         <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
         <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-          Favorites{[...favSet].filter(k => !k.endsWith("__2")).length > 0 ? ` (${[...favSet].filter(k => !k.endsWith("__2")).length})` : ""}
+          Favorites{favSet.size > 0 ? ` (${favSet.size})` : ""}
         </span>
       </button>
 

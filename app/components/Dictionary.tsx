@@ -291,7 +291,7 @@ export default function Dictionary() {
 
           {vocabOpen && (
             <>
-              {navBtn("Favorites", "FAVORITES", [...favorites].filter(k => !k.endsWith("__2")).length)}
+              {navBtn("Favorites", "FAVORITES", favorites.size)}
               <div style={{ height: "1px", background: "var(--border)", margin: "8px 24px" }} />
               {availableLetters.map((letter) =>
                 navBtn(letter, letter, baseWords.filter(w => w.letter?.toUpperCase() === letter && !deleted.has(w.word)).length)
