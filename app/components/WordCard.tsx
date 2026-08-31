@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Word } from "../data/words";
+import StarButtons from "./StarButtons";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -19,8 +20,8 @@ const inputStyle: React.CSSProperties = {
 interface WordCardProps {
   word: Word;
   index: number;
-  isFavorited: boolean;
-  onToggleFavorite: (word: string) => void;
+  starLevel: 0 | 1 | 2;
+  onStarClick: (star: 1 | 2) => void;
   onDelete: (word: string) => void;
   onEdit: (original: string, updates: { word: string; definition: string; example: string }) => void;
   selectMode?: boolean;
@@ -28,7 +29,7 @@ interface WordCardProps {
   onToggleSelect?: (shiftKey: boolean) => void;
 }
 
-export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: WordCardProps) {
+export default function WordCard({ word, starLevel, onStarClick, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: WordCardProps) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editWord, setEditWord] = useState(word.word);
@@ -93,13 +94,7 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
             <p className="word-example" style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "323px", paddingRight: "104px" }}>"{word.example}"</p>
           )}
           <div className="word-actions" style={{ position: "absolute", top: "0", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
-            <button
-              onClick={() => onToggleFavorite(word.word)}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-              onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
-              onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-            >{isFavorited ? "♥" : "♡"}</button>
+            <StarButtons starLevel={starLevel} onStarClick={onStarClick} />
             {!selectMode && (
               <button
                 onClick={() => setConfirming(true)}

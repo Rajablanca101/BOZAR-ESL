@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { trueFalseItems, TrueFalseItem } from "../data/trueFalse";
 import { useSectionSync } from "../hooks/useSectionSync";
+import StarButtons from "./StarButtons";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -17,10 +18,10 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
+function TrueFalseRow({ item, starLevel, onStarClick, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
   item: TrueFalseItem;
-  isFavorited: boolean;
-  onToggleFavorite: () => void;
+  starLevel: 0 | 1 | 2;
+  onStarClick: (star: 1 | 2) => void;
   onDelete: () => void;
   onEdit: (updates: { correct: string; wrong: string; note?: string }) => void;
   selectMode?: boolean;
@@ -89,13 +90,7 @@ function TrueFalseRow({ item, isFavorited, onToggleFavorite, onDelete, onEdit, s
             <p style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", fontStyle: "italic", lineHeight: 1.5, marginTop: "4px", paddingLeft: "22px" }}>{item.note}</p>
           )}
           <div style={{ position: "absolute", top: "0", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
-            <button
-              onClick={onToggleFavorite}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-              onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
-              onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-            >{isFavorited ? "♥" : "♡"}</button>
+            <StarButtons starLevel={starLevel} onStarClick={onStarClick} />
             {!selectMode && (
               <button
                 onClick={() => setConfirming(true)}
@@ -143,6 +138,21 @@ export default function TrueFalseView() {
   };
   const onToggleFavorite = (i: number) => toggleFavorite(String(i));
 
+  const getStarLevel = (key: string): 0 | 1 | 2 => {
+    if (favSet.has(key + "__2")) return 2;
+    if (favSet.has(key)) return 1;
+    return 0;
+  };
+
+  const handleStarClick = (key: string, star: 1 | 2) => {
+    const current = getStarLevel(key);
+    if (current === 1) toggleFavorite(key);
+    if (current === 2) toggleFavorite(key + "__2");
+    const newLevel = star === 1 ? (current === 1 ? 0 : 1) : (current === 2 ? 1 : 2);
+    if (newLevel === 1) toggleFavorite(key);
+    if (newLevel === 2) toggleFavorite(key + "__2");
+  };
+
   const saveNew = () => {
     if (!newCorrect.trim() || !newWrong.trim()) return;
     addItem({ correct: newCorrect.trim(), wrong: newWrong.trim(), note: newNote.trim() || undefined });
@@ -171,7 +181,7 @@ export default function TrueFalseView() {
 
   const allItems = [...trueFalseItems, ...added];
   const visibleAll = allItems.map((item, i) => ({ item: (edited[String(i)] ?? item) as TrueFalseItem, i })).filter(({ i }) => !deleted.has(i));
-  const favoriteItems = visibleAll.filter(({ i }) => favorites.has(i));
+  const favoriteItems = visibleAll.filter(({ i }) => getStarLevel(String(i)) > 0);
   const displayed = showFavorites ? favoriteItems : visibleAll;
 
   return (
@@ -235,7 +245,7 @@ export default function TrueFalseView() {
       >
         <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
         <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-          Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
+          Favorites{[...favSet].filter(k => !k.endsWith("__2")).length > 0 ? ` (${[...favSet].filter(k => !k.endsWith("__2")).length})` : ""}
         </span>
       </button>
 
@@ -244,8 +254,8 @@ export default function TrueFalseView() {
           <TrueFalseRow
             key={i}
             item={item}
-            isFavorited={favorites.has(i)}
-            onToggleFavorite={() => onToggleFavorite(i)}
+            starLevel={getStarLevel(String(i))}
+            onStarClick={(star) => handleStarClick(String(i), star)}
             onDelete={() => onDelete(i)}
             onEdit={(updates) => onEdit(i, updates)}
             selectMode={selectMode}

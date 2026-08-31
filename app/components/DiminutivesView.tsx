@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { diminutives, surprisingDiminutives, DiminutiveEntry } from "../data/diminutives";
 import { useSectionSync } from "../hooks/useSectionSync";
+import StarButtons from "./StarButtons";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -17,10 +18,10 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
+function Row({ row, starLevel, onStarClick, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
   row: DiminutiveEntry;
-  isFavorited: boolean;
-  onToggleFavorite: () => void;
+  starLevel: 0 | 1 | 2;
+  onStarClick: (star: 1 | 2) => void;
   onDelete: (name: string) => void;
   onEdit: (original: string, updates: { fullName: string; nicknames: string }) => void;
   selectMode?: boolean;
@@ -81,13 +82,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
         <td style={{ fontFamily: font, fontSize: "14px", color: "#d4c5a9", padding: "10px 0" }}>{row.nicknames}</td>
         <td style={{ textAlign: "right", padding: "10px 0" }}>
           <div style={{ display: "flex", gap: "18px", alignItems: "center", justifyContent: "flex-end" }}>
-            <button
-              onClick={onToggleFavorite}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-              onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
-              onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-            >{isFavorited ? "♥" : "♡"}</button>
+            <StarButtons starLevel={starLevel} onStarClick={onStarClick} />
             {!selectMode && (
               <button
                 onClick={() => setConfirming(true)}
@@ -111,14 +106,14 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
   );
 }
 
-function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, selectMode, selected, onToggleSelect, globalOffset }: {
+function Table({ data, deleted, edited, getStarLevel, onDelete, onEdit, onStarClick, selectMode, selected, onToggleSelect, globalOffset }: {
   data: DiminutiveEntry[];
   deleted: Set<string>;
   edited: Record<string, DiminutiveEntry>;
-  favorites: Set<string>;
+  getStarLevel: (key: string) => 0 | 1 | 2;
   onDelete: (name: string) => void;
   onEdit: (original: string, updates: { fullName: string; nicknames: string }) => void;
-  onToggleFavorite: (name: string) => void;
+  onStarClick: (name: string, star: 1 | 2) => void;
   selectMode?: boolean;
   selected?: Set<string>;
   onToggleSelect?: (name: string, index: number, shiftKey: boolean) => void;
@@ -140,8 +135,8 @@ function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFav
           <Row
             key={i}
             row={row}
-            isFavorited={favorites.has(row.fullName)}
-            onToggleFavorite={() => onToggleFavorite(row.fullName)}
+            starLevel={getStarLevel(row.fullName)}
+            onStarClick={(star) => onStarClick(row.fullName, star)}
             onDelete={onDelete}
             onEdit={onEdit}
             selectMode={selectMode}
@@ -173,6 +168,21 @@ export default function DiminutivesView() {
     editItem(original, updates);
   };
   const onToggleFavorite = (name: string) => toggleFavorite(name);
+
+  const getStarLevel = (key: string): 0 | 1 | 2 => {
+    if (favorites.has(key + "__2")) return 2;
+    if (favorites.has(key)) return 1;
+    return 0;
+  };
+
+  const handleStarClick = (key: string, star: 1 | 2) => {
+    const current = getStarLevel(key);
+    if (current === 1) toggleFavorite(key);
+    if (current === 2) toggleFavorite(key + "__2");
+    const newLevel = star === 1 ? (current === 1 ? 0 : 1) : (current === 2 ? 1 : 2);
+    if (newLevel === 1) toggleFavorite(key);
+    if (newLevel === 2) toggleFavorite(key + "__2");
+  };
 
   const saveNew = () => {
     if (!newName.trim()) return;
@@ -206,7 +216,7 @@ export default function DiminutivesView() {
 
   const allData = [...diminutives, ...surprisingDiminutives, ...added];
   const favoriteItems = allData
-    .filter(r => favorites.has(r.fullName) && !deleted.has(r.fullName))
+    .filter(r => getStarLevel(r.fullName) > 0 && !deleted.has(r.fullName))
     .map(r => edited[r.fullName] ?? r);
 
   return (
@@ -270,7 +280,7 @@ export default function DiminutivesView() {
       >
         <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
         <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-          Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
+          Favorites{[...favorites].filter(k => !k.endsWith("__2")).length > 0 ? ` (${[...favorites].filter(k => !k.endsWith("__2")).length})` : ""}
         </span>
       </button>
 
@@ -292,8 +302,8 @@ export default function DiminutivesView() {
                   <Row
                     key={i}
                     row={row}
-                    isFavorited={true}
-                    onToggleFavorite={() => onToggleFavorite(row.fullName)}
+                    starLevel={getStarLevel(row.fullName)}
+                    onStarClick={(star) => handleStarClick(row.fullName, star)}
                     onDelete={onDelete}
                     onEdit={onEdit}
                     selectMode={selectMode}
@@ -305,7 +315,7 @@ export default function DiminutivesView() {
             </table>
           )
       ) : (
-        <Table data={[...diminutives, ...surprisingDiminutives]} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} globalOffset={0} />
+        <Table data={[...diminutives, ...surprisingDiminutives]} deleted={deleted} edited={edited} getStarLevel={getStarLevel} onDelete={onDelete} onEdit={onEdit} onStarClick={handleStarClick} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} globalOffset={0} />
       )}
     </section>
   );

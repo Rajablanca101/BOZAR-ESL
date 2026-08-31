@@ -167,8 +167,23 @@ export default function Dictionary() {
   };
 
   const addedForLetter = addedWords.filter(w => !deleted.has(w.word) && w.word[0]?.toUpperCase() === activeLetter);
+  const getStarLevel = (key: string): 0 | 1 | 2 => {
+    if (favorites.has(key + "__2")) return 2;
+    if (favorites.has(key)) return 1;
+    return 0;
+  };
+
+  const handleStarClick = (key: string, star: 1 | 2) => {
+    const current = getStarLevel(key);
+    if (current === 1) toggleFavorite(key);
+    if (current === 2) toggleFavorite(key + "__2");
+    const newLevel = star === 1 ? (current === 1 ? 0 : 1) : (current === 2 ? 1 : 2);
+    if (newLevel === 1) toggleFavorite(key);
+    if (newLevel === 2) toggleFavorite(key + "__2");
+  };
+
   const allWords = [...addedWords, ...baseWords].filter((w, i, arr) => arr.findIndex(x => x.word === w.word) === i);
-  const favoriteWords: Word[] = applyEdits(allWords.filter(w => favorites.has(w.word) && !deleted.has(w.word)));
+  const favoriteWords: Word[] = applyEdits(allWords.filter(w => getStarLevel(w.word) > 0 && !deleted.has(w.word)));
   const words = isFavorites ? favoriteWords : applyEdits([...baseWords.filter(w => w.letter?.toUpperCase() === activeLetter && !deleted.has(w.word)), ...addedForLetter]);
 
   const navBtn = (label: string, key: string, count: number) => {
@@ -276,7 +291,7 @@ export default function Dictionary() {
 
           {vocabOpen && (
             <>
-              {navBtn("Favorites", "FAVORITES", favorites.size)}
+              {navBtn("Favorites", "FAVORITES", [...favorites].filter(k => !k.endsWith("__2")).length)}
               <div style={{ height: "1px", background: "var(--border)", margin: "8px 24px" }} />
               {availableLetters.map((letter) =>
                 navBtn(letter, letter, baseWords.filter(w => w.letter?.toUpperCase() === letter && !deleted.has(w.word)).length)
@@ -459,8 +474,8 @@ export default function Dictionary() {
                     key={originalKey}
                     word={word}
                     index={idx}
-                    isFavorited={favorites.has(originalKey)}
-                    onToggleFavorite={() => toggleFavorite(originalKey)}
+                    starLevel={getStarLevel(originalKey)}
+                    onStarClick={(star) => handleStarClick(originalKey, star)}
                     onDelete={() => deleteWord(originalKey)}
                     onEdit={editWord}
                     selectMode={vocabSelectMode}

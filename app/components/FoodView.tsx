@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { food, FoodEntry } from "../data/food";
 import { useSectionSync } from "../hooks/useSectionSync";
+import StarButtons from "./StarButtons";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -17,10 +18,10 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
+function Row({ row, starLevel, onStarClick, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
   row: FoodEntry;
-  isFavorited: boolean;
-  onToggleFavorite: () => void;
+  starLevel: 0 | 1 | 2;
+  onStarClick: (star: 1 | 2) => void;
   onDelete: (name: string) => void;
   onEdit: (original: string, updates: { name: string; meanings: string; subsection: string }) => void;
   selectMode?: boolean;
@@ -82,13 +83,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
         <td style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", fontStyle: "italic", padding: "10px 0 10px 16px" }}>{row.example ?? ""}</td>
         <td style={{ textAlign: "right", padding: "10px 0" }}>
           <div style={{ display: "flex", gap: "18px", alignItems: "center", justifyContent: "flex-end" }}>
-            <button
-              onClick={onToggleFavorite}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-              onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
-              onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-            >{isFavorited ? "♥" : "♡"}</button>
+            <StarButtons starLevel={starLevel} onStarClick={onStarClick} />
             {!selectMode && (
               <button
                 onClick={() => setConfirming(true)}
@@ -136,6 +131,21 @@ export default function FoodView() {
   };
   const onToggleFavorite = (name: string) => toggleFavorite(name);
 
+  const getStarLevel = (key: string): 0 | 1 | 2 => {
+    if (favorites.has(key + "__2")) return 2;
+    if (favorites.has(key)) return 1;
+    return 0;
+  };
+
+  const handleStarClick = (key: string, star: 1 | 2) => {
+    const current = getStarLevel(key);
+    if (current === 1) toggleFavorite(key);
+    if (current === 2) toggleFavorite(key + "__2");
+    const newLevel = star === 1 ? (current === 1 ? 0 : 1) : (current === 2 ? 1 : 2);
+    if (newLevel === 1) toggleFavorite(key);
+    if (newLevel === 2) toggleFavorite(key + "__2");
+  };
+
   const saveNew = () => {
     if (!newName.trim()) return;
     addItem({ name: newName.trim(), meanings: newMeanings.trim(), subsection: newSubsection });
@@ -164,7 +174,7 @@ export default function FoodView() {
 
   const allData = [...food, ...added];
   const visible = allData.filter(r => !deleted.has(r.name)).map(r => edited[r.name] ?? r);
-  const favoriteItems = visible.filter(r => favorites.has(r.name));
+  const favoriteItems = visible.filter(r => getStarLevel(r.name) > 0);
   const displayed = showFavorites ? favoriteItems : visible;
 
   const subsections = Array.from(new Set(displayed.map(r => r.subsection)));
@@ -238,7 +248,7 @@ export default function FoodView() {
       >
         <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
         <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-          Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
+          Favorites{[...favorites].filter(k => !k.endsWith("__2")).length > 0 ? ` (${[...favorites].filter(k => !k.endsWith("__2")).length})` : ""}
         </span>
       </button>
 
@@ -275,8 +285,8 @@ export default function FoodView() {
                     <Row
                       key={i}
                       row={row}
-                      isFavorited={favorites.has(row.name)}
-                      onToggleFavorite={() => onToggleFavorite(row.name)}
+                      starLevel={getStarLevel(row.name)}
+                      onStarClick={(star) => handleStarClick(row.name, star)}
                       onDelete={onDelete}
                       onEdit={onEdit}
                       selectMode={selectMode}

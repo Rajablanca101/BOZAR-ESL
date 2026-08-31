@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { phrasalVerbs, Phrase } from "../data/phrases";
 import { useSectionSync } from "../hooks/useSectionSync";
+import StarButtons from "./StarButtons";
 
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
@@ -17,10 +18,10 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
+function PhraseRow({ phrase, starLevel, onStarClick, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
   phrase: Phrase;
-  isFavorited: boolean;
-  onToggleFavorite: () => void;
+  starLevel: 0 | 1 | 2;
+  onStarClick: (star: 1 | 2) => void;
   onDelete: (p: string) => void;
   onEdit: (original: string, updates: { phrase: string; definition: string; example: string }) => void;
   selectMode?: boolean;
@@ -84,13 +85,7 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, se
           </div>
           <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "172px" }}>"{phrase.example}"</p>
           <div style={{ position: "absolute", top: "0", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
-            <button
-              onClick={onToggleFavorite}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-              onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
-              onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-            >{isFavorited ? "♥" : "♡"}</button>
+            <StarButtons starLevel={starLevel} onStarClick={onStarClick} />
             {!selectMode && (
               <button
                 onClick={() => setConfirming(true)}
@@ -114,15 +109,15 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, se
   );
 }
 
-function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, isOpen, onToggle, selectMode, selected, onToggleSelect, positionMap }: {
+function VerbGroup({ verb, phrases, deleted, edited, getStarLevel, onDelete, onEdit, onStarClick, isOpen, onToggle, selectMode, selected, onToggleSelect, positionMap }: {
   verb: string;
   phrases: Phrase[];
   deleted: Set<string>;
   edited: Record<string, Phrase>;
-  favorites: Set<string>;
+  getStarLevel: (key: string) => 0 | 1 | 2;
   onDelete: (p: string) => void;
   onEdit: (original: string, updates: { phrase: string; definition: string; example: string }) => void;
-  onToggleFavorite: (p: string) => void;
+  onStarClick: (p: string, star: 1 | 2) => void;
   isOpen: boolean;
   onToggle: () => void;
   selectMode?: boolean;
@@ -148,8 +143,8 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
         <div key={phrase.phrase} style={{ paddingLeft: "24px" }}>
           <PhraseRow
             phrase={phrase}
-            isFavorited={favorites.has(phrase.phrase)}
-            onToggleFavorite={() => onToggleFavorite(phrase.phrase)}
+            starLevel={getStarLevel(phrase.phrase)}
+            onStarClick={(star) => onStarClick(phrase.phrase, star)}
             onDelete={onDelete}
             onEdit={onEdit}
             selectMode={selectMode}
@@ -185,6 +180,21 @@ export default function PhrasesView() {
   };
   const onToggleFavorite = (p: string) => toggleFavorite(p);
 
+  const getStarLevel = (key: string): 0 | 1 | 2 => {
+    if (favorites.has(key + "__2")) return 2;
+    if (favorites.has(key)) return 1;
+    return 0;
+  };
+
+  const handleStarClick = (key: string, star: 1 | 2) => {
+    const current = getStarLevel(key);
+    if (current === 1) toggleFavorite(key);
+    if (current === 2) toggleFavorite(key + "__2");
+    const newLevel = star === 1 ? (current === 1 ? 0 : 1) : (current === 2 ? 1 : 2);
+    if (newLevel === 1) toggleFavorite(key);
+    if (newLevel === 2) toggleFavorite(key + "__2");
+  };
+
   const saveNew = () => {
     if (!newPhrase.trim()) return;
     addItem({ verb: newVerb.trim() || "Custom", phrase: { phrase: newPhrase.trim(), definition: newDef.trim(), example: newEx.trim() } });
@@ -218,7 +228,7 @@ export default function PhrasesView() {
 
   const allPhrases = [...phrasalVerbs.flatMap(g => g.phrases), ...added.map(a => a.phrase)];
   const favoriteItems = allPhrases
-    .filter(p => favorites.has(p.phrase) && !deleted.has(p.phrase))
+    .filter(p => getStarLevel(p.phrase) > 0 && !deleted.has(p.phrase))
     .map(p => edited[p.phrase] ?? p);
 
   const verbGroups = phrasalVerbs.map(g => ({ verb: g.verb, phrases: g.phrases }));
@@ -289,7 +299,7 @@ export default function PhrasesView() {
       >
         <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
         <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-          Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
+          Favorites{[...favorites].filter(k => !k.endsWith("__2")).length > 0 ? ` (${[...favorites].filter(k => !k.endsWith("__2")).length})` : ""}
         </span>
       </button>
 
@@ -300,8 +310,8 @@ export default function PhrasesView() {
             <PhraseRow
               key={phrase.phrase}
               phrase={phrase}
-              isFavorited={true}
-              onToggleFavorite={() => onToggleFavorite(phrase.phrase)}
+              starLevel={getStarLevel(phrase.phrase)}
+              onStarClick={(star) => handleStarClick(phrase.phrase, star)}
               onDelete={onDelete}
               onEdit={onEdit}
               selectMode={selectMode}
@@ -317,10 +327,10 @@ export default function PhrasesView() {
             phrases={group.phrases}
             deleted={deleted}
             edited={edited}
-            favorites={favorites}
+            getStarLevel={getStarLevel}
             onDelete={onDelete}
             onEdit={onEdit}
-            onToggleFavorite={onToggleFavorite}
+            onStarClick={handleStarClick}
             isOpen={openVerb === group.verb}
             onToggle={() => setOpenVerb(prev => prev === group.verb ? null : group.verb)}
             selectMode={selectMode}
