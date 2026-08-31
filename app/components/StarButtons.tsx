@@ -1,6 +1,6 @@
 const font = "'Myriad Pro', 'Myriad', 'Helvetica Neue', Arial, sans-serif";
 
-export default function StarButtons({ starLevel, onStarClick, size = "24px" }: {
+export default function StarButtons({ starLevel, onStarClick, size = "19px" }: {
   starLevel: 0 | 1 | 2;
   onStarClick: (star: 1 | 2) => void;
   size?: string;

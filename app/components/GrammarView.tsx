@@ -81,7 +81,7 @@ export default function GrammarView() {
     setStarLevel(key, level === 2 ? 1 : 2);
   };
 
-  const StarButtons = ({ id, size = "16px" }: { id: string; size?: string }) => {
+  const StarButtons = ({ id, size = "13px" }: { id: string; size?: string }) => {
     const level = starLevel(id);
     return (
       <>
@@ -323,7 +323,7 @@ export default function GrammarView() {
                   <span style={{ fontFamily: font, fontSize: "13px", fontWeight: 700, color: showFavorites ? "#90ee90" : "#fff9a0", letterSpacing: "0.04em" }}>{topicOverrides[topic.id]?.title ?? topic.title}</span>
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
-                <StarButtons id={topic.id} size="16px" />
+                <StarButtons id={topic.id} size="13px" />
                 <button
                   onClick={() => openEdit(topic)}
                   style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "14px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
@@ -383,7 +383,7 @@ export default function GrammarView() {
                                 {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
                               </div>
                             )}
-                            <StarButtons id={subKey} size="13px" />
+                            <StarButtons id={subKey} size="10px" />
                             <button
                               onClick={() => openSubEdit(topic.id, si, sub)}
                               style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, opacity: 0.6, transition: "opacity 0.2s, transform 0.15s" }}
