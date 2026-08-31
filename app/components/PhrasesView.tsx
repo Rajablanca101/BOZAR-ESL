@@ -306,7 +306,7 @@ export default function PhrasesView() {
       )}
 
       <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
-        <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", lineHeight: 0.9, opacity: 0.9 }}>EVERYDAY</span>
+        <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", lineHeight: 0.9, opacity: 0.9 }}>PHRASAL VERBS</span>
         {selectMode && selected.size > 0 && (
           <button
             onClick={() => setConfirmBulk(true)}

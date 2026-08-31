@@ -546,4 +546,26 @@ export const phrasalVerbs: PhrasalVerbGroup[] = [
     phrases: [
     ],
   },
+  {
+    verb: "Phase",
+    phrases: [
+      {
+        phrase: "Phase in",
+        common: true,
+        definition: "To introduce something gradually over a period of time.",
+        example: "The new regulations will be phased in over the next two years.",
+      },
+      {
+        phrase: "Phase out",
+        common: true,
+        definition: "To gradually stop using or doing something.",
+        example: "The company decided to phase out its older product line.",
+      },
+      {
+        phrase: "Phase through",
+        definition: "To pass through a stage or period step by step.",
+        example: "She phased through the different levels of the training program.",
+      },
+    ],
+  },
 ];

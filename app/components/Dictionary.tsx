@@ -304,7 +304,7 @@ export default function Dictionary() {
             onClick={() => { toggleSection("phrasalverbs"); setActiveLetter("PHRASES"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: phrasesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>EVERYDAY</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: phrasesOpen ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>PHRASAL VERBS</span>
             <span style={{ color: phrasesOpen ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}><span style={{ display: "inline-block", transform: phrasesOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span></span>
           </button>
 
@@ -313,7 +313,7 @@ export default function Dictionary() {
             onClick={() => { toggleSection("phrases"); setActiveLetter("EXPRESSIONS"); }}
             style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 24px", background: "transparent", border: "none", borderLeft: "3px solid transparent", cursor: "pointer", marginTop: "4px" }}
           >
-            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>Phrases</span>
+            <span style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", textTransform: "uppercase", letterSpacing: "0.2em" }}>EVERYDAY</span>
             <span style={{ color: phrasesOpen2 ? "#90ee90" : "#a0a0a0", fontSize: "16px", fontWeight: 300 }}>
               <span style={{ display: "inline-block", transform: phrasesOpen2 ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>❯</span>
             </span>
