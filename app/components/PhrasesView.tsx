@@ -266,11 +266,11 @@ export default function PhrasesView() {
     .map(p => edited[p.phrase] ?? p)
     .sort((a, b) => getStarLevel(b.phrase) - getStarLevel(a.phrase));
 
-  const verbGroups = phrasalVerbs.map(g => ({ verb: g.verb, phrases: g.phrases }));
+  const verbGroups = phrasalVerbs.map(g => ({ verb: g.verb, phase: g.phase, phrases: g.phrases }));
   added.forEach(({ verb, phrase }) => {
     const existing = verbGroups.find(g => g.verb === verb);
     if (existing) existing.phrases = [...existing.phrases, phrase];
-    else verbGroups.push({ verb, phrases: [phrase] });
+    else verbGroups.push({ verb, phase: undefined, phrases: [phrase] });
   });
 
   return (
