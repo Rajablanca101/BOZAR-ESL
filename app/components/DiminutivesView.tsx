@@ -305,13 +305,7 @@ export default function DiminutivesView() {
             </table>
           )
       ) : (
-        <>
-          <Table data={diminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} globalOffset={0} />
-          <div style={{ marginTop: "48px", marginBottom: "20px", paddingBottom: "12px", borderBottom: "1px solid var(--border)" }}>
-            <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--amber)", letterSpacing: "0.05em" }}>Surprising Diminutives</span>
-          </div>
-          <Table data={surprisingDiminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} globalOffset={diminutives.filter(r => !deleted.has(r.fullName)).length} />
-        </>
+        <Table data={[...diminutives, ...surprisingDiminutives]} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} globalOffset={0} />
       )}
     </section>
   );
