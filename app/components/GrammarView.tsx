@@ -55,6 +55,26 @@ export default function GrammarView() {
     setOpenTopic(prev => prev === id ? null : id);
   };
 
+  const heartLevel = (key: string) => {
+    if (favorites.has(key + "__2")) return 2;
+    if (favorites.has(key)) return 1;
+    return 0;
+  };
+
+  const isFav = (key: string) => heartLevel(key) > 0;
+
+  const cycleHeart = (key: string) => {
+    const level = heartLevel(key);
+    if (level === 0) {
+      toggleFavorite(key);
+    } else if (level === 1) {
+      toggleFavorite(key);
+      toggleFavorite(key + "__2");
+    } else {
+      toggleFavorite(key + "__2");
+    }
+  };
+
   const saveNote = () => {
     if (!newTitle.trim()) return;
     const id = "custom-" + Date.now();
@@ -123,9 +143,9 @@ export default function GrammarView() {
   ];
   const displayTopics = (showFavorites
     ? allTopics.filter(t => {
-        if (favorites.has(t.id)) return true;
+        if (isFav(t.id)) return true;
         const gt = t as GrammarTopic;
-        if (gt.subsections) return gt.subsections.some((_, si) => favorites.has(`${t.id}-sub-${si}`));
+        if (gt.subsections) return gt.subsections.some((_, si) => isFav(`${t.id}-sub-${si}`));
         return false;
       })
     : allTopics
@@ -221,7 +241,7 @@ export default function GrammarView() {
         >
           <span style={{ fontSize: "21px", color: "#4caf50" }}>★</span>
           <span style={{ fontFamily: font, fontSize: "16px", color: "#4caf50", fontWeight: showFavorites ? 600 : 400 }}>
-            Favorites{favorites.size > 0 ? ` (${favorites.size})` : ""}
+            Favorites{favorites.size > 0 ? ` (${[...favorites].filter(k => !k.endsWith("__2")).length})` : ""}
           </span>
         </button>
         {showFavorites && (
@@ -258,7 +278,7 @@ export default function GrammarView() {
         {displayTopics.map(topic => {
           const isOpen = openTopic === topic.id;
           const isCustom = topic._custom === true;
-          const savedSubCount = (topic as GrammarTopic).subsections?.filter((_, si) => favorites.has(`${topic.id}-sub-${si}`)).length ?? 0;
+          const savedSubCount = (topic as GrammarTopic).subsections?.filter((_, si) => isFav(`${topic.id}-sub-${si}`)).length ?? 0;
 
           return (
             <div key={topic.id} style={{ borderBottom: "1px solid var(--border)" }}>
@@ -275,12 +295,12 @@ export default function GrammarView() {
                   <span style={{ display: "inline-block", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", color: isOpen ? "#d4c5a9" : "#888", fontSize: "16px" }}>❯</span>
                 </button>
                 <button
-                  onClick={() => toggleFavorite(topic.id)}
-                  style={{ background: "none", border: "none", color: favorites.has(topic.id) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "16px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+                  onClick={() => cycleHeart(topic.id)}
+                  style={{ background: "none", border: "none", color: isFav(topic.id) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "16px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
-                  title={favorites.has(topic.id) ? "Remove from favorites" : "Add to favorites"}
-                >{favorites.has(topic.id) ? "♥" : "♡"}</button>
+                  title={heartLevel(topic.id) === 0 ? "Add to favorites" : heartLevel(topic.id) === 1 ? "Add second heart" : "Remove from favorites"}
+                >{heartLevel(topic.id) === 2 ? "♥♥" : heartLevel(topic.id) === 1 ? "♥" : "♡"}</button>
                 <button
                   onClick={() => openEdit(topic)}
                   style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "14px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
@@ -328,7 +348,7 @@ export default function GrammarView() {
                     <div style={{ display: "grid", gap: "18px", marginTop: "8px" }}>
                       {topic.subsections.map((sub, si) => ({ sub, si })).filter(({ si }) =>
                         !deletedSet.has(`${topic.id}-sub-${si}`) &&
-                        (!showFavorites || favorites.has(topic.id) || favorites.has(`${topic.id}-sub-${si}`))
+                        (!showFavorites || isFav(topic.id) || isFav(`${topic.id}-sub-${si}`))
                       ).map(({ sub, si }) => {
                         const subKey = `${topic.id}-sub-${si}`;
                         const subOverride = topicOverrides[subKey];
@@ -336,17 +356,17 @@ export default function GrammarView() {
                         <div key={si}>
                           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
                             {(sub.title || subOverride?.title) && (
-                              <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: showFavorites && (favorites.has(subKey) || favorites.has(topic.id)) ? "#90ee90" : "#7ec8e3", letterSpacing: "0.03em" }}>
+                              <div style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: showFavorites && (isFav(subKey) || isFav(topic.id)) ? "#90ee90" : "#7ec8e3", letterSpacing: "0.03em" }}>
                                 {(subOverride?.title ?? sub.title ?? "").charAt(0).toUpperCase() + (subOverride?.title ?? sub.title ?? "").slice(1).toLowerCase()}
                               </div>
                             )}
                             <button
-                              onClick={() => toggleFavorite(subKey)}
-                              style={{ background: "none", border: "none", color: favorites.has(subKey) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+                              onClick={() => cycleHeart(subKey)}
+                              style={{ background: "none", border: "none", color: isFav(subKey) ? "#e8735a" : "var(--text-muted)", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
                               onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
                               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
-                              title={favorites.has(subKey) ? "Remove from favorites" : "Add to favorites"}
-                            >{favorites.has(subKey) ? "♥" : "♡"}</button>
+                              title={heartLevel(subKey) === 0 ? "Add to favorites" : heartLevel(subKey) === 1 ? "Add second heart" : "Remove from favorites"}
+                            >{heartLevel(subKey) === 2 ? "♥♥" : heartLevel(subKey) === 1 ? "♥" : "♡"}</button>
                             <button
                               onClick={() => openSubEdit(topic.id, si, sub)}
                               style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, opacity: 0.6, transition: "opacity 0.2s, transform 0.15s" }}
