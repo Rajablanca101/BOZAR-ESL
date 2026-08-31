@@ -37,6 +37,9 @@ export default function GrammarView() {
   const { added: addedRaw, edited: editedRaw, editItem, addItem, setAdded, favorites, toggleFavorite } = useSectionSync("grammar");
   const customNotes = addedRaw as CustomNote[];
   const topicOverrides = (editedRaw["__overrides__"] as Record<string, { title: string; content: string }>) ?? {};
+  const deleted = (editedRaw["__deleted__"] as { topics?: string[]; subsections?: string[] }) ?? {};
+  const deletedTopics = new Set(deleted.topics ?? []);
+  const deletedSubsections = new Set(deleted.subsections ?? []);
 
   const setCustomNotes = (fn: (prev: CustomNote[]) => CustomNote[]) => {
     setAdded(fn(customNotes));
@@ -66,6 +69,18 @@ export default function GrammarView() {
   const deleteNote = (id: string) => {
     setCustomNotes(prev => prev.filter(n => n.id !== id));
     setOpenTopic(prev => prev === id ? null : prev);
+  };
+
+  const deleteSection = (topicId: string) => {
+    const updated = [...deletedTopics].concat(topicId);
+    editItem("__deleted__", { ...deleted, topics: updated });
+    setOpenTopic(prev => prev === topicId ? null : prev);
+  };
+
+  const deleteSubsection = (topicId: string, si: number) => {
+    const key = `${topicId}-sub-${si}`;
+    const updated = [...deletedSubsections, key];
+    editItem("__deleted__", { ...deleted, subsections: updated });
   };
 
   const openEdit = (topic: DisplayTopic) => {
@@ -101,14 +116,15 @@ export default function GrammarView() {
     ...grammarTopics,
     ...customNotes.map(n => ({ id: n.id, title: n.title, _custom: true as const, _content: n.content })),
   ];
-  const displayTopics = showFavorites
+  const displayTopics = (showFavorites
     ? allTopics.filter(t => {
         if (favorites.has(t.id)) return true;
         const gt = t as GrammarTopic;
         if (gt.subsections) return gt.subsections.some((_, si) => favorites.has(`${t.id}-sub-${si}`));
         return false;
       })
-    : allTopics;
+    : allTopics
+  ).filter(t => !deletedTopics.has(t.id));
 
   return (
     <section>
@@ -233,15 +249,13 @@ export default function GrammarView() {
                   onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
                   title="Edit section"
                 >✎</button>
-                {isCustom && (
-                  <button
-                    onClick={() => deleteNote(topic.id)}
-                    style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "18px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s" }}
-                    onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}
-                    title="Delete note"
-                  >✕</button>
-                )}
+                <button
+                  onClick={() => isCustom ? deleteNote(topic.id) : deleteSection(topic.id)}
+                  style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "18px", padding: "4px 8px", lineHeight: 1, transition: "color 0.2s" }}
+                  onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}
+                  title="Delete section"
+                >✕</button>
               </div>
 
               {/* Content when open */}
@@ -271,7 +285,8 @@ export default function GrammarView() {
                   ) : topic.subsections ? (
                     <div style={{ display: "grid", gap: "18px", marginTop: "8px" }}>
                       {topic.subsections.map((sub, si) => ({ sub, si })).filter(({ si }) =>
-                        !showFavorites || favorites.has(topic.id) || favorites.has(`${topic.id}-sub-${si}`)
+                        !deletedSubsections.has(`${topic.id}-sub-${si}`) &&
+                        (!showFavorites || favorites.has(topic.id) || favorites.has(`${topic.id}-sub-${si}`))
                       ).map(({ sub, si }) => {
                         const subKey = `${topic.id}-sub-${si}`;
                         const subOverride = topicOverrides[subKey];
@@ -297,6 +312,13 @@ export default function GrammarView() {
                               onMouseLeave={e => { e.currentTarget.style.opacity = "0.6"; (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
                               title="Edit subsection"
                             >✎</button>
+                            <button
+                              onClick={() => deleteSubsection(topic.id, si)}
+                              style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "14px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s" }}
+                              onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
+                              onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}
+                              title="Delete subsection"
+                            >✕</button>
                           </div>
                           {subOverride ? (
                             <pre style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", whiteSpace: "pre-wrap", wordBreak: "break-word", margin: 0 }}>{subOverride.content}</pre>
