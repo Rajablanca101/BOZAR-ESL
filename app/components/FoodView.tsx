@@ -197,6 +197,7 @@ export default function FoodView() {
               <select value={newSubsection} onChange={e => setNewSubsection(e.target.value)} style={inputStyle}>
                 <option value="Spices">Spices</option>
                 <option value="Fish">Fish</option>
+                <option value="Bad Food">Bad Food</option>
               </select>
             </div>
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
