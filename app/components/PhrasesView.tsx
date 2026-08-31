@@ -79,7 +79,7 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, se
         )}
         <div style={{ position: "relative", flex: 1, paddingRight: "104px" }}>
           <div style={{ display: "flex", gap: "12px", alignItems: "baseline" }}>
-            <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "160px", flexShrink: 0, textTransform: "capitalize" }}>{phrase.phrase}</span>
+            <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: phrase.common ? "#FFD700" : "var(--cream)", minWidth: "160px", flexShrink: 0, textTransform: "capitalize" }}>{phrase.phrase}</span>
             <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{phrase.definition}</span>
           </div>
           <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "172px" }}>"{phrase.example}"</p>

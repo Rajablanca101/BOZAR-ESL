@@ -16,7 +16,8 @@
       "Bash(mkdir -p C:/Users/mos027/esl/app/auth/callback)",
       "Bash(mkdir -p C:/Users/mos027/esl/app/reset-password)",
       "Bash(curl:*)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(node:*)"
     ]
   }
 }
