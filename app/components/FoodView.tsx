@@ -79,6 +79,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode,
         )}
         <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.name}</td>
         <td style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", padding: "10px 0" }}>{row.meanings}</td>
+        <td style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", fontStyle: "italic", padding: "10px 0 10px 16px" }}>{row.example ?? ""}</td>
         <td style={{ textAlign: "right", padding: "10px 0" }}>
           <div style={{ display: "flex", gap: "18px", alignItems: "center", justifyContent: "flex-end" }}>
             <button
@@ -265,6 +266,7 @@ export default function FoodView() {
                     {selectMode && <th style={{ borderBottom: "1px solid var(--border)", width: "24px" }} />}
                     <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Name</th>
                     <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Meanings</th>
+                    <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0 8px 16px", borderBottom: "1px solid var(--border)" }}>Example</th>
                     <th style={{ borderBottom: "1px solid var(--border)" }} />
                   </tr>
                 </thead>
