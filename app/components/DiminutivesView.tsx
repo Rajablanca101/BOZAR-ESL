@@ -217,7 +217,8 @@ export default function DiminutivesView() {
   const allData = [...diminutives, ...surprisingDiminutives, ...added];
   const favoriteItems = allData
     .filter(r => getStarLevel(r.fullName) > 0 && !deleted.has(r.fullName))
-    .map(r => edited[r.fullName] ?? r);
+    .map(r => edited[r.fullName] ?? r)
+    .sort((a, b) => getStarLevel(b.fullName) - getStarLevel(a.fullName));
 
   return (
     <section>

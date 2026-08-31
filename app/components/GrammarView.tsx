@@ -87,14 +87,14 @@ export default function GrammarView() {
       <>
         <button
           onClick={() => clickStar1(id)}
-          style={{ background: "none", border: "none", color: level >= 1 ? "#f5c518" : "var(--text-muted)", cursor: "pointer", fontSize: size, padding: "2px 1px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+          style={{ background: "none", border: "none", color: level >= 1 ? "#ffe066" : "var(--text-muted)", cursor: "pointer", fontSize: size, padding: "2px 1px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
           title={level >= 1 ? "Remove first star" : "Add one star"}
         >{level >= 1 ? "★" : "☆"}</button>
         <button
           onClick={() => clickStar2(id)}
-          style={{ background: "none", border: "none", color: level >= 2 ? "#f5c518" : "var(--text-muted)", cursor: "pointer", fontSize: size, padding: "2px 1px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
+          style={{ background: "none", border: "none", color: level >= 2 ? "#ffe066" : "var(--text-muted)", cursor: "pointer", fontSize: size, padding: "2px 1px", lineHeight: 1, transition: "color 0.2s, transform 0.15s" }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.25)"; }}
           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
           title={level >= 2 ? "Remove second star" : "Add second star"}
@@ -177,7 +177,8 @@ export default function GrammarView() {
         return false;
       })
     : allTopics
-  ).filter(t => !deletedSet.has(t.id));
+  ).filter(t => !deletedSet.has(t.id))
+  .sort((a, b) => showFavorites ? starLevel(b.id) - starLevel(a.id) : 0);
 
   const deletedTopicItems = allTopics.filter(t => deletedSet.has(t.id));
 

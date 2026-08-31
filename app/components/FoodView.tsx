@@ -174,7 +174,7 @@ export default function FoodView() {
 
   const allData = [...food, ...added];
   const visible = allData.filter(r => !deleted.has(r.name)).map(r => edited[r.name] ?? r);
-  const favoriteItems = visible.filter(r => getStarLevel(r.name) > 0);
+  const favoriteItems = visible.filter(r => getStarLevel(r.name) > 0).sort((a, b) => getStarLevel(b.name) - getStarLevel(a.name));
   const displayed = showFavorites ? favoriteItems : visible;
 
   const subsections = Array.from(new Set(displayed.map(r => r.subsection)));

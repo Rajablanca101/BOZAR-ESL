@@ -179,7 +179,7 @@ export default function ExpressionsView() {
   };
 
   const visibleAll = allExpressions.map((item, i) => ({ item: edited[i] ?? item, i })).filter(({ i }) => !deleted.has(i));
-  const favoriteItems = visibleAll.filter(({ i }) => getStarLevel(String(i)) > 0);
+  const favoriteItems = visibleAll.filter(({ i }) => getStarLevel(String(i)) > 0).sort((a, b) => getStarLevel(String(b.i)) - getStarLevel(String(a.i)));
   const displayed = showFavorites ? favoriteItems : visibleAll;
 
   return (

@@ -229,7 +229,8 @@ export default function PhrasesView() {
   const allPhrases = [...phrasalVerbs.flatMap(g => g.phrases), ...added.map(a => a.phrase)];
   const favoriteItems = allPhrases
     .filter(p => getStarLevel(p.phrase) > 0 && !deleted.has(p.phrase))
-    .map(p => edited[p.phrase] ?? p);
+    .map(p => edited[p.phrase] ?? p)
+    .sort((a, b) => getStarLevel(b.phrase) - getStarLevel(a.phrase));
 
   const verbGroups = phrasalVerbs.map(g => ({ verb: g.verb, phrases: g.phrases }));
   added.forEach(({ verb, phrase }) => {

@@ -169,7 +169,7 @@ export default function HomophonesView() {
 
   const allData = [...homophones, ...added];
   const visible = allData.filter(r => !deleted.has(r.words)).map(r => edited[r.words] ?? r);
-  const favoriteItems = visible.filter(r => getStarLevel(r.words) > 0);
+  const favoriteItems = visible.filter(r => getStarLevel(r.words) > 0).sort((a, b) => getStarLevel(b.words) - getStarLevel(a.words));
   const displayed = showFavorites ? favoriteItems : visible;
 
   return (
