@@ -17,12 +17,15 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
+function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
   row: FoodEntry;
   isFavorited: boolean;
   onToggleFavorite: () => void;
   onDelete: (name: string) => void;
   onEdit: (original: string, updates: { name: string; meanings: string; subsection: string }) => void;
+  selectMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -69,6 +72,11 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
       )}
 
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
+        {selectMode && (
+          <td style={{ padding: "10px 8px 10px 0", width: "24px" }}>
+            <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
+          </td>
+        )}
         <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.name}</td>
         <td style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", padding: "10px 0" }}>{row.meanings}</td>
         <td style={{ textAlign: "right", padding: "10px 0" }}>
@@ -80,13 +88,15 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
               onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
               title={isFavorited ? "Remove from favorites" : "Add to favorites"}
             >{isFavorited ? "♥" : "♡"}</button>
-            <button
-              onClick={() => setConfirming(true)}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-              onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
-              onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
-              title="Delete entry"
-            >✕</button>
+            {!selectMode && (
+              <button
+                onClick={() => setConfirming(true)}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
+                onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
+                title="Delete entry"
+              >✕</button>
+            )}
             <button
               onClick={openEdit}
               style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
@@ -112,6 +122,10 @@ export default function FoodView() {
   const [newMeanings, setNewMeanings] = useState("");
   const [newSubsection, setNewSubsection] = useState("Spices");
   const [openSub, setOpenSub] = useState<string | null>(null);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmBulk, setConfirmBulk] = useState(false);
+
   const toggleSub = (sub: string) => setOpenSub(prev => prev === sub ? null : sub);
 
   const onDelete = (name: string) => deleteItem(name);
@@ -127,6 +141,21 @@ export default function FoodView() {
     setAdding(false);
   };
 
+  const toggleSelect = (name: string) => {
+    setSelected(prev => {
+      const next = new Set(prev);
+      next.has(name) ? next.delete(name) : next.add(name);
+      return next;
+    });
+  };
+
+  const deleteSelected = () => {
+    selected.forEach(key => deleteItem(key));
+    setSelected(new Set());
+    setSelectMode(false);
+    setConfirmBulk(false);
+  };
+
   const allData = [...food, ...added];
   const visible = allData.filter(r => !deleted.has(r.name)).map(r => edited[r.name] ?? r);
   const favoriteItems = visible.filter(r => favorites.has(r.name));
@@ -136,6 +165,18 @@ export default function FoodView() {
 
   return (
     <section>
+      {confirmBulk && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "380px", width: "90%", textAlign: "center" }}>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "8px" }}>Delete {selected.size} {selected.size === 1 ? "entry" : "entries"}?</p>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center", marginTop: "20px" }}>
+              <button onClick={() => setConfirmBulk(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={deleteSelected} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "orange", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {adding && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
@@ -161,15 +202,27 @@ export default function FoodView() {
         </div>
       )}
 
-      <div style={{ display: "flex", alignItems: "center", gap: "24px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
         <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", lineHeight: 0.9, opacity: 0.9 }}>FOOD</span>
+        {selectMode && selected.size > 0 && (
+          <button
+            onClick={() => setConfirmBulk(true)}
+            style={{ marginLeft: "auto", background: "rgba(255,140,0,0.15)", border: "1px solid orange", borderRadius: "4px", color: "orange", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+          >Delete {selected.size} selected</button>
+        )}
         <button
-          onClick={() => setAdding(true)}
-          style={{ marginLeft: "auto", background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
-          onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
-          title="Add new entry"
-        >+</button>
+          onClick={() => { setSelectMode(v => !v); setSelected(new Set()); }}
+          style={{ marginLeft: selectMode && selected.size > 0 ? "8px" : "auto", background: selectMode ? "rgba(126,200,227,0.15)" : "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+        >{selectMode ? "Cancel" : "☑ Select"}</button>
+        {!selectMode && (
+          <button
+            onClick={() => setAdding(true)}
+            style={{ background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+            title="Add new entry"
+          >+</button>
+        )}
       </div>
 
       <button
@@ -201,6 +254,7 @@ export default function FoodView() {
               <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "16px" }}>
                 <thead>
                   <tr>
+                    {selectMode && <th style={{ borderBottom: "1px solid var(--border)", width: "24px" }} />}
                     <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Name</th>
                     <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Meanings</th>
                     <th style={{ borderBottom: "1px solid var(--border)" }} />
@@ -215,6 +269,9 @@ export default function FoodView() {
                       onToggleFavorite={() => onToggleFavorite(row.name)}
                       onDelete={onDelete}
                       onEdit={onEdit}
+                      selectMode={selectMode}
+                      isSelected={selected.has(row.name)}
+                      onToggleSelect={() => toggleSelect(row.name)}
                     />
                   ))}
                 </tbody>

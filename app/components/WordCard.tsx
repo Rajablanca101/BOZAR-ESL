@@ -23,9 +23,12 @@ interface WordCardProps {
   onToggleFavorite: (word: string) => void;
   onDelete: (word: string) => void;
   onEdit: (original: string, updates: { word: string; definition: string; example: string }) => void;
+  selectMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: () => void;
 }
 
-export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete, onEdit }: WordCardProps) {
+export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: WordCardProps) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editWord, setEditWord] = useState(word.word);
@@ -72,41 +75,48 @@ export default function WordCard({ word, isFavorited, onToggleFavorite, onDelete
         </div>
       )}
 
-      <div style={{ padding: "10px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
-        <div className="word-row" style={{ display: "flex", alignItems: "baseline", paddingRight: "104px" }}>
-          <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "140px", flexShrink: 0 }}>
-            {word.word.charAt(0).toUpperCase() + word.word.slice(1)}
-          </span>
-          <span className="word-sep" style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
-          <span className="word-arabic" style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "26.57px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{word.arabic || "…"}</span>
-          <span className="word-sep" style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
-          <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{word.definition}</span>
-        </div>
-        {word.example && (
-          <p className="word-example" style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "323px", paddingRight: "104px" }}>"{word.example}"</p>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+        {selectMode && (
+          <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "4px", flexShrink: 0 }} />
         )}
-        <div className="word-actions" style={{ position: "absolute", top: "10px", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
-          <button
-            onClick={() => onToggleFavorite(word.word)}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-            onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
-            onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-            title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-          >{isFavorited ? "♥" : "♡"}</button>
-          <button
-            onClick={() => setConfirming(true)}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-            onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
-            onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
-            title="Delete word"
-          >✕</button>
-          <button
-            onClick={openEdit}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-            onMouseEnter={e => { e.currentTarget.style.color = "#a8e0f5"; e.currentTarget.style.transform = "scale(1.25)"; }}
-            onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; e.currentTarget.style.transform = "scale(1)"; }}
-            title="Edit word"
-          >✎</button>
+        <div className="word-row-wrapper" style={{ position: "relative", flex: 1 }}>
+          <div className="word-row" style={{ display: "flex", alignItems: "baseline", paddingRight: "104px" }}>
+            <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "140px", flexShrink: 0 }}>
+              {word.word.charAt(0).toUpperCase() + word.word.slice(1)}
+            </span>
+            <span className="word-sep" style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
+            <span className="word-arabic" style={{ fontFamily: "'Amiri', 'Scheherazade New', 'Arabic Typesetting', serif", fontSize: "26.57px", color: "#7ec8e3", width: "150px", flexShrink: 0, direction: "rtl", textAlign: "right", paddingRight: "16px" }}>{word.arabic || "…"}</span>
+            <span className="word-sep" style={{ width: "1px", alignSelf: "stretch", background: "var(--border)", flexShrink: 0, marginRight: "16px" }} />
+            <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{word.definition}</span>
+          </div>
+          {word.example && (
+            <p className="word-example" style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "323px", paddingRight: "104px" }}>"{word.example}"</p>
+          )}
+          <div className="word-actions" style={{ position: "absolute", top: "0", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
+            <button
+              onClick={() => onToggleFavorite(word.word)}
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+              onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
+              onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
+              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
+            >{isFavorited ? "♥" : "♡"}</button>
+            {!selectMode && (
+              <button
+                onClick={() => setConfirming(true)}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
+                onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
+                title="Delete word"
+              >✕</button>
+            )}
+            <button
+              onClick={openEdit}
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+              onMouseEnter={e => { e.currentTarget.style.color = "#a8e0f5"; e.currentTarget.style.transform = "scale(1.25)"; }}
+              onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; e.currentTarget.style.transform = "scale(1)"; }}
+              title="Edit word"
+            >✎</button>
+          </div>
         </div>
       </div>
     </>

@@ -17,12 +17,15 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
+function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
   row: DiminutiveEntry;
   isFavorited: boolean;
   onToggleFavorite: () => void;
   onDelete: (name: string) => void;
   onEdit: (original: string, updates: { fullName: string; nicknames: string }) => void;
+  selectMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -69,6 +72,11 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
       )}
 
       <tr style={{ borderBottom: "1px solid var(--border)" }}>
+        {selectMode && (
+          <td style={{ padding: "10px 8px 10px 0", width: "24px" }}>
+            <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange" }} />
+          </td>
+        )}
         <td style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--cream)", padding: "10px 16px 10px 0" }}>{row.fullName}</td>
         <td style={{ fontFamily: font, fontSize: "14px", color: "#d4c5a9", padding: "10px 0" }}>{row.nicknames}</td>
         <td style={{ textAlign: "right", padding: "10px 0" }}>
@@ -80,13 +88,15 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
               onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
               title={isFavorited ? "Remove from favorites" : "Add to favorites"}
             >{isFavorited ? "♥" : "♡"}</button>
-            <button
-              onClick={() => setConfirming(true)}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-              onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
-              onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
-              title="Delete entry"
-            >✕</button>
+            {!selectMode && (
+              <button
+                onClick={() => setConfirming(true)}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
+                onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
+                title="Delete entry"
+              >✕</button>
+            )}
             <button
               onClick={openEdit}
               style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
@@ -101,7 +111,7 @@ function Row({ row, isFavorited, onToggleFavorite, onDelete, onEdit }: {
   );
 }
 
-function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite }: {
+function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, selectMode, selected, onToggleSelect }: {
   data: DiminutiveEntry[];
   deleted: Set<string>;
   edited: Record<string, DiminutiveEntry>;
@@ -109,12 +119,16 @@ function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFav
   onDelete: (name: string) => void;
   onEdit: (original: string, updates: { fullName: string; nicknames: string }) => void;
   onToggleFavorite: (name: string) => void;
+  selectMode?: boolean;
+  selected?: Set<string>;
+  onToggleSelect?: (name: string) => void;
 }) {
   const visible = data.filter(r => !deleted.has(r.fullName)).map(r => edited[r.fullName] ?? r);
   return (
     <table style={{ width: "100%", borderCollapse: "collapse" }}>
       <thead>
         <tr>
+          {selectMode && <th style={{ borderBottom: "1px solid var(--border)", width: "24px" }} />}
           <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Full Name</th>
           <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Nicknames</th>
           <th style={{ borderBottom: "1px solid var(--border)" }} />
@@ -129,6 +143,9 @@ function Table({ data, deleted, edited, favorites, onDelete, onEdit, onToggleFav
             onToggleFavorite={() => onToggleFavorite(row.fullName)}
             onDelete={onDelete}
             onEdit={onEdit}
+            selectMode={selectMode}
+            isSelected={selected?.has(row.fullName)}
+            onToggleSelect={() => onToggleSelect?.(row.fullName)}
           />
         ))}
       </tbody>
@@ -145,6 +162,9 @@ export default function DiminutivesView() {
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newNick, setNewNick] = useState("");
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmBulk, setConfirmBulk] = useState(false);
 
   const onDelete = (name: string) => deleteItem(name);
   const onEdit = (original: string, updates: { fullName: string; nicknames: string }) => {
@@ -159,6 +179,21 @@ export default function DiminutivesView() {
     setAdding(false);
   };
 
+  const toggleSelect = (name: string) => {
+    setSelected(prev => {
+      const next = new Set(prev);
+      next.has(name) ? next.delete(name) : next.add(name);
+      return next;
+    });
+  };
+
+  const deleteSelected = () => {
+    selected.forEach(key => deleteItem(key));
+    setSelected(new Set());
+    setSelectMode(false);
+    setConfirmBulk(false);
+  };
+
   const allData = [...diminutives, ...surprisingDiminutives, ...added];
   const favoriteItems = allData
     .filter(r => favorites.has(r.fullName) && !deleted.has(r.fullName))
@@ -166,6 +201,18 @@ export default function DiminutivesView() {
 
   return (
     <section>
+      {confirmBulk && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "380px", width: "90%", textAlign: "center" }}>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "8px" }}>Delete {selected.size} {selected.size === 1 ? "entry" : "entries"}?</p>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center", marginTop: "20px" }}>
+              <button onClick={() => setConfirmBulk(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={deleteSelected} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "orange", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {adding && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
@@ -183,15 +230,28 @@ export default function DiminutivesView() {
           </div>
         </div>
       )}
-      <div style={{ display: "flex", alignItems: "center", gap: "24px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
         <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", lineHeight: 0.9, opacity: 0.9 }}>DIMINUTIVES</span>
+        {selectMode && selected.size > 0 && (
+          <button
+            onClick={() => setConfirmBulk(true)}
+            style={{ marginLeft: "auto", background: "rgba(255,140,0,0.15)", border: "1px solid orange", borderRadius: "4px", color: "orange", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+          >Delete {selected.size} selected</button>
+        )}
         <button
-          onClick={() => setAdding(true)}
-          style={{ marginLeft: "auto", background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
-          onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
-          title="Add new entry"
-        >+</button>
+          onClick={() => { setSelectMode(v => !v); setSelected(new Set()); }}
+          style={{ marginLeft: selectMode && selected.size > 0 ? "8px" : "auto", background: selectMode ? "rgba(126,200,227,0.15)" : "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+        >{selectMode ? "Cancel" : "☑ Select"}</button>
+        {!selectMode && (
+          <button
+            onClick={() => setAdding(true)}
+            style={{ background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+            title="Add new entry"
+          >+</button>
+        )}
       </div>
 
       <button
@@ -211,6 +271,7 @@ export default function DiminutivesView() {
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
+                  {selectMode && <th style={{ borderBottom: "1px solid var(--border)", width: "24px" }} />}
                   <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 16px 8px 0", borderBottom: "1px solid var(--border)" }}>Full Name</th>
                   <th style={{ fontFamily: font, fontSize: "14px", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.15em", textAlign: "left", padding: "8px 0", borderBottom: "1px solid var(--border)" }}>Nicknames</th>
                   <th style={{ borderBottom: "1px solid var(--border)" }} />
@@ -218,18 +279,28 @@ export default function DiminutivesView() {
               </thead>
               <tbody>
                 {favoriteItems.map((row, i) => (
-                  <Row key={i} row={row} isFavorited={true} onToggleFavorite={() => onToggleFavorite(row.fullName)} onDelete={onDelete} onEdit={onEdit} />
+                  <Row
+                    key={i}
+                    row={row}
+                    isFavorited={true}
+                    onToggleFavorite={() => onToggleFavorite(row.fullName)}
+                    onDelete={onDelete}
+                    onEdit={onEdit}
+                    selectMode={selectMode}
+                    isSelected={selected.has(row.fullName)}
+                    onToggleSelect={() => toggleSelect(row.fullName)}
+                  />
                 ))}
               </tbody>
             </table>
           )
       ) : (
         <>
-          <Table data={diminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} />
+          <Table data={diminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} />
           <div style={{ marginTop: "48px", marginBottom: "20px", paddingBottom: "12px", borderBottom: "1px solid var(--border)" }}>
             <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--amber)", letterSpacing: "0.05em" }}>Surprising Diminutives</span>
           </div>
-          <Table data={surprisingDiminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} />
+          <Table data={surprisingDiminutives} deleted={deleted} edited={edited} favorites={favorites} onDelete={onDelete} onEdit={onEdit} onToggleFavorite={onToggleFavorite} selectMode={selectMode} selected={selected} onToggleSelect={toggleSelect} />
         </>
       )}
     </section>

@@ -105,6 +105,9 @@ export default function Dictionary() {
   const [newWord, setNewWord] = useState("");
   const [newDef, setNewDef] = useState("");
   const [newEx, setNewEx] = useState("");
+  const [vocabSelectMode, setVocabSelectMode] = useState(false);
+  const [vocabSelected, setVocabSelected] = useState<Set<string>>(new Set());
+  const [vocabConfirmBulk, setVocabConfirmBulk] = useState(false);
   const availableLetters = getAvailableLetters();
 
   const editWord = (original: string, updates: { word: string; definition: string; example: string }) => {
@@ -127,6 +130,21 @@ export default function Dictionary() {
   const deleteWord = (word: string) => {
     setDeleted(prev => new Set(prev).add(word));
     setFavorites(prev => { const next = new Set(prev); next.delete(word); return next; });
+  };
+
+  const toggleVocabSelect = (key: string) => {
+    setVocabSelected(prev => {
+      const next = new Set(prev);
+      next.has(key) ? next.delete(key) : next.add(key);
+      return next;
+    });
+  };
+
+  const deleteVocabSelected = () => {
+    vocabSelected.forEach(key => deleteWord(key));
+    setVocabSelected(new Set());
+    setVocabSelectMode(false);
+    setVocabConfirmBulk(false);
   };
 
   const isFavorites = activeLetter === "FAVORITES";
@@ -348,6 +366,17 @@ export default function Dictionary() {
       }}>
         {isGrammar ? <GrammarView /> : isDiminutives ? <DiminutivesView /> : isHomophones ? <HomophonesView /> : isFood ? <FoodView /> : isPhrases ? <PhrasesView /> : isTrueFalse ? <TrueFalseView /> : isExpressions ? <ExpressionsView /> : (
           <section>
+            {vocabConfirmBulk && (
+              <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "380px", width: "90%", textAlign: "center" }}>
+                  <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "8px" }}>Delete {vocabSelected.size} {vocabSelected.size === 1 ? "word" : "words"}?</p>
+                  <div style={{ display: "flex", gap: "12px", justifyContent: "center", marginTop: "20px" }}>
+                    <button onClick={() => setVocabConfirmBulk(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+                    <button onClick={deleteVocabSelected} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "orange", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Delete</button>
+                  </div>
+                </div>
+              </div>
+            )}
             {addingWord && (
               <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
@@ -396,10 +425,20 @@ export default function Dictionary() {
               }}>
                 {isFavorites ? `${words.length} favorite ${words.length === 1 ? "word" : "words"}` : `${words.length} ${words.length === 1 ? "word" : "words"}`}
               </div>
-              {!isFavorites && (
+              {vocabSelectMode && vocabSelected.size > 0 && (
+                <button
+                  onClick={() => setVocabConfirmBulk(true)}
+                  style={{ marginLeft: "auto", background: "rgba(255,140,0,0.15)", border: "1px solid orange", borderRadius: "4px", color: "orange", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+                >Delete {vocabSelected.size} selected</button>
+              )}
+              <button
+                onClick={() => { setVocabSelectMode(v => !v); setVocabSelected(new Set()); }}
+                style={{ marginLeft: vocabSelectMode && vocabSelected.size > 0 ? "8px" : "auto", background: vocabSelectMode ? "rgba(126,200,227,0.15)" : "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+              >{vocabSelectMode ? "Cancel" : "☑ Select"}</button>
+              {!isFavorites && !vocabSelectMode && (
                 <button
                   onClick={() => setAddingWord(true)}
-                  style={{ marginLeft: "auto", background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+                  style={{ background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
                   onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
                   onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
                   title="Add new word"
@@ -419,6 +458,9 @@ export default function Dictionary() {
                     onToggleFavorite={() => toggleFavorite(originalKey)}
                     onDelete={() => deleteWord(originalKey)}
                     onEdit={editWord}
+                    selectMode={vocabSelectMode}
+                    isSelected={vocabSelected.has(originalKey)}
+                    onToggleSelect={() => toggleVocabSelect(originalKey)}
                   />
                 );
               })}

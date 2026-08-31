@@ -17,12 +17,15 @@ const inputStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit }: {
+function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit, selectMode, isSelected, onToggleSelect }: {
   phrase: Phrase;
   isFavorited: boolean;
   onToggleFavorite: () => void;
   onDelete: (p: string) => void;
   onEdit: (original: string, updates: { phrase: string; definition: string; example: string }) => void;
+  selectMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -70,41 +73,48 @@ function PhraseRow({ phrase, isFavorited, onToggleFavorite, onDelete, onEdit }: 
         </div>
       )}
 
-      <div style={{ padding: "10px 0", borderBottom: "1px solid var(--border)", position: "relative" }}>
-        <div style={{ display: "flex", gap: "12px", alignItems: "baseline", paddingRight: "104px" }}>
-          <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "160px", flexShrink: 0, textTransform: "capitalize" }}>{phrase.phrase}</span>
-          <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{phrase.definition}</span>
-        </div>
-        <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "172px", paddingRight: "104px" }}>"{phrase.example}"</p>
-        <div style={{ position: "absolute", top: "10px", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
-          <button
-            onClick={onToggleFavorite}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-            onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
-            onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-            title={isFavorited ? "Remove from favorites" : "Add to favorites"}
-          >{isFavorited ? "♥" : "♡"}</button>
-          <button
-            onClick={() => setConfirming(true)}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-            onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
-            onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
-            title="Delete phrase"
-          >✕</button>
-          <button
-            onClick={openEdit}
-            style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
-            onMouseEnter={e => { e.currentTarget.style.color = "#a8e0f5"; e.currentTarget.style.transform = "scale(1.25)"; }}
-            onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; e.currentTarget.style.transform = "scale(1)"; }}
-            title="Edit phrase"
-          >✎</button>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+        {selectMode && (
+          <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect} style={{ cursor: "pointer", width: "15px", height: "15px", accentColor: "orange", marginTop: "4px", flexShrink: 0 }} />
+        )}
+        <div style={{ position: "relative", flex: 1, paddingRight: "104px" }}>
+          <div style={{ display: "flex", gap: "12px", alignItems: "baseline" }}>
+            <span style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--cream)", minWidth: "160px", flexShrink: 0, textTransform: "capitalize" }}>{phrase.phrase}</span>
+            <span style={{ fontFamily: font, fontSize: "16px", color: "var(--text-secondary)", lineHeight: 1.5 }}>{phrase.definition}</span>
+          </div>
+          <p style={{ fontFamily: font, fontSize: "16px", fontStyle: "italic", color: "#d4c5a9", lineHeight: 1.5, marginTop: "4px", paddingLeft: "172px" }}>"{phrase.example}"</p>
+          <div style={{ position: "absolute", top: "0", right: "0", display: "flex", gap: "18px", alignItems: "center" }}>
+            <button
+              onClick={onToggleFavorite}
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "24px", color: isFavorited ? "#4caf50" : "var(--text-muted)", lineHeight: 1, padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+              onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.25)")}
+              onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
+              title={isFavorited ? "Remove from favorites" : "Add to favorites"}
+            >{isFavorited ? "♥" : "♡"}</button>
+            {!selectMode && (
+              <button
+                onClick={() => setConfirming(true)}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "orange", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.color = "#ff6600"; e.currentTarget.style.transform = "scale(1.25)"; }}
+                onMouseLeave={e => { e.currentTarget.style.color = "orange"; e.currentTarget.style.transform = "scale(1)"; }}
+                title="Delete phrase"
+              >✕</button>
+            )}
+            <button
+              onClick={openEdit}
+              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#7ec8e3", padding: "2px", transition: "color 0.2s, transform 0.15s" }}
+              onMouseEnter={e => { e.currentTarget.style.color = "#a8e0f5"; e.currentTarget.style.transform = "scale(1.25)"; }}
+              onMouseLeave={e => { e.currentTarget.style.color = "#7ec8e3"; e.currentTarget.style.transform = "scale(1)"; }}
+              title="Edit phrase"
+            >✎</button>
+          </div>
         </div>
       </div>
     </>
   );
 }
 
-function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, isOpen, onToggle }: {
+function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit, onToggleFavorite, isOpen, onToggle, selectMode, selected, onToggleSelect }: {
   verb: string;
   phrases: Phrase[];
   deleted: Set<string>;
@@ -115,6 +125,9 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
   onToggleFavorite: (p: string) => void;
   isOpen: boolean;
   onToggle: () => void;
+  selectMode?: boolean;
+  selected?: Set<string>;
+  onToggleSelect?: (p: string) => void;
 }) {
   const open = isOpen;
   const visible = phrases.filter(p => !deleted.has(p.phrase)).map(p => edited[p.phrase] ?? p);
@@ -132,13 +145,16 @@ function VerbGroup({ verb, phrases, deleted, edited, favorites, onDelete, onEdit
       </button>
       {open && visible.map(phrase => (
         <div key={phrase.phrase} style={{ paddingLeft: "24px" }}>
-        <PhraseRow
-          phrase={phrase}
-          isFavorited={favorites.has(phrase.phrase)}
-          onToggleFavorite={() => onToggleFavorite(phrase.phrase)}
-          onDelete={onDelete}
-          onEdit={onEdit}
-        />
+          <PhraseRow
+            phrase={phrase}
+            isFavorited={favorites.has(phrase.phrase)}
+            onToggleFavorite={() => onToggleFavorite(phrase.phrase)}
+            onDelete={onDelete}
+            onEdit={onEdit}
+            selectMode={selectMode}
+            isSelected={selected?.has(phrase.phrase)}
+            onToggleSelect={() => onToggleSelect?.(phrase.phrase)}
+          />
         </div>
       ))}
     </div>
@@ -157,6 +173,9 @@ export default function PhrasesView() {
   const [newPhrase, setNewPhrase] = useState("");
   const [newDef, setNewDef] = useState("");
   const [newEx, setNewEx] = useState("");
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmBulk, setConfirmBulk] = useState(false);
 
   const onDelete = (p: string) => deleteItem(p);
   const onEdit = (original: string, updates: { phrase: string; definition: string; example: string }) => {
@@ -171,12 +190,26 @@ export default function PhrasesView() {
     setAdding(false);
   };
 
+  const toggleSelect = (p: string) => {
+    setSelected(prev => {
+      const next = new Set(prev);
+      next.has(p) ? next.delete(p) : next.add(p);
+      return next;
+    });
+  };
+
+  const deleteSelected = () => {
+    selected.forEach(key => deleteItem(key));
+    setSelected(new Set());
+    setSelectMode(false);
+    setConfirmBulk(false);
+  };
+
   const allPhrases = [...phrasalVerbs.flatMap(g => g.phrases), ...added.map(a => a.phrase)];
   const favoriteItems = allPhrases
     .filter(p => favorites.has(p.phrase) && !deleted.has(p.phrase))
     .map(p => edited[p.phrase] ?? p);
 
-  // Build combined verb groups (original + added)
   const verbGroups = phrasalVerbs.map(g => ({ verb: g.verb, phrases: g.phrases }));
   added.forEach(({ verb, phrase }) => {
     const existing = verbGroups.find(g => g.verb === verb);
@@ -186,6 +219,18 @@ export default function PhrasesView() {
 
   return (
     <section>
+      {confirmBulk && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "380px", width: "90%", textAlign: "center" }}>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "8px" }}>Delete {selected.size} {selected.size === 1 ? "phrase" : "phrases"}?</p>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center", marginTop: "20px" }}>
+              <button onClick={() => setConfirmBulk(false)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={deleteSelected} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "orange", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {adding && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
@@ -203,15 +248,28 @@ export default function PhrasesView() {
           </div>
         </div>
       )}
-      <div style={{ display: "flex", alignItems: "center", gap: "24px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
         <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", lineHeight: 0.9, opacity: 0.9 }}>PHRASAL VERBS</span>
+        {selectMode && selected.size > 0 && (
+          <button
+            onClick={() => setConfirmBulk(true)}
+            style={{ marginLeft: "auto", background: "rgba(255,140,0,0.15)", border: "1px solid orange", borderRadius: "4px", color: "orange", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+          >Delete {selected.size} selected</button>
+        )}
         <button
-          onClick={() => setAdding(true)}
-          style={{ marginLeft: "auto", background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
-          onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
-          title="Add new phrasal verb"
-        >+</button>
+          onClick={() => { setSelectMode(v => !v); setSelected(new Set()); }}
+          style={{ marginLeft: selectMode && selected.size > 0 ? "8px" : "auto", background: selectMode ? "rgba(126,200,227,0.15)" : "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "13px", fontWeight: 600, padding: "6px 14px", cursor: "pointer" }}
+        >{selectMode ? "Cancel" : "☑ Select"}</button>
+        {!selectMode && (
+          <button
+            onClick={() => setAdding(true)}
+            style={{ background: "none", border: "1px solid #7ec8e3", borderRadius: "4px", color: "#7ec8e3", fontFamily: font, fontSize: "22px", lineHeight: 1, width: "36px", height: "36px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.background = "rgba(126,200,227,0.15)"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "none"; }}
+            title="Add new phrasal verb"
+          >+</button>
+        )}
       </div>
 
       <button
@@ -235,6 +293,9 @@ export default function PhrasesView() {
               onToggleFavorite={() => onToggleFavorite(phrase.phrase)}
               onDelete={onDelete}
               onEdit={onEdit}
+              selectMode={selectMode}
+              isSelected={selected.has(phrase.phrase)}
+              onToggleSelect={() => toggleSelect(phrase.phrase)}
             />
           ))
       ) : (
@@ -251,6 +312,9 @@ export default function PhrasesView() {
             onToggleFavorite={onToggleFavorite}
             isOpen={openVerb === group.verb}
             onToggle={() => setOpenVerb(prev => prev === group.verb ? null : group.verb)}
+            selectMode={selectMode}
+            selected={selected}
+            onToggleSelect={toggleSelect}
           />
         ))
       )}
