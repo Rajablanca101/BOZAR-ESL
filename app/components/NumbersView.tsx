@@ -95,7 +95,7 @@ export default function NumbersView() {
             </div>
             <div style={{ marginBottom: "16px" }}>
               <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Content</label>
-              <textarea value={editContent} onChange={e => setEditContent(e.target.value)} rows={10} style={{ ...inputStyle, resize: "vertical" }} />
+              <textarea value={editContent} onChange={e => setEditContent(e.target.value)} rows={14} style={{ ...inputStyle, resize: "vertical" }} />
             </div>
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
               <button onClick={() => setEditingId(null)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>

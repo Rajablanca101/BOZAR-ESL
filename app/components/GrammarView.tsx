@@ -217,7 +217,7 @@ export default function GrammarView() {
               <textarea
                 value={newContent}
                 onChange={e => setNewContent(e.target.value)}
-                rows={5}
+                rows={7}
                 style={{ width: "100%", fontFamily: font, fontSize: "15px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box", resize: "vertical" }}
               />
             </div>
@@ -240,7 +240,7 @@ export default function GrammarView() {
             </div>
             <div style={{ marginBottom: "16px" }}>
               <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Content</label>
-              <textarea value={editContent} onChange={e => setEditContent(e.target.value)} rows={10} style={{ width: "100%", fontFamily: font, fontSize: "14px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box", resize: "vertical" }} />
+              <textarea value={editContent} onChange={e => setEditContent(e.target.value)} rows={14} style={{ width: "100%", fontFamily: font, fontSize: "14px", background: "var(--navy)", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--cream)", padding: "8px 12px", boxSizing: "border-box", resize: "vertical" }} />
             </div>
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end", marginTop: "8px" }}>
               <button onClick={() => setEditingId(null)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
