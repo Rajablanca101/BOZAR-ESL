@@ -58,7 +58,6 @@ export default function NumbersView() {
   };
 
   const visibleSections = numberSections.filter(s => !deletedSet.has(s.id));
-  const deletedSections = numberSections.filter(s => deletedSet.has(s.id));
 
   return (
     <section>
@@ -102,20 +101,6 @@ export default function NumbersView() {
         <span style={{ fontFamily: font, fontSize: "26px", fontWeight: 700, color: "#7ec8e3", textTransform: "uppercase", letterSpacing: "0.08em" }}>NUMBERS</span>
       </div>
 
-      {/* Deleted sections restore */}
-      {deletedSections.length > 0 && (
-        <div style={{ marginBottom: "20px", border: "1px solid rgba(224,112,112,0.3)", borderRadius: "4px", padding: "12px 16px" }}>
-          <p style={{ fontFamily: font, fontSize: "12px", color: "#e07070", textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 10px 0" }}>Deleted sections</p>
-          <div style={{ display: "grid", gap: "6px" }}>
-            {deletedSections.map(s => (
-              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontFamily: font, fontSize: "13px", color: "var(--text-muted)", flex: 1 }}>{overrides[s.id]?.title ?? s.title}</span>
-                <button onClick={() => restoreItem(s.id)} style={{ fontFamily: font, fontSize: "12px", padding: "3px 12px", background: "transparent", border: "1px solid rgba(144,238,144,0.4)", borderRadius: "3px", color: "#90ee90", cursor: "pointer" }}>Restore</button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Sections */}
       <div style={{ display: "grid", gap: "0" }}>
