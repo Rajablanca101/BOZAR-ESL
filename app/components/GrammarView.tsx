@@ -165,6 +165,7 @@ export default function GrammarView() {
     setEditingId(null);
   };
 
+
   const allTopics: DisplayTopic[] = [
     ...grammarTopics,
     ...customNotes.map(n => ({ id: n.id, title: n.title, _custom: true as const, _content: n.content })),
@@ -248,6 +249,7 @@ export default function GrammarView() {
           </div>
         </div>
       )}
+
 
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", marginBottom: "28px", paddingBottom: "16px", borderBottom: "1px solid var(--border)" }}>
