@@ -190,4 +190,26 @@ export const numberSections: NumberSection[] = [
       "Years spanning two millennia: write in full — 'from 1998 to 2003', not '1998–03'",
     ],
   },
+  {
+    id: "date-writing",
+    title: "Date",
+    body: "How to read, write, and say dates correctly in American English.",
+    items: [
+      { label: "Full written form", text: "March 5, 2024 — Month (capitalized) + Day (no ordinal) + comma + Year. This is the standard American format." },
+      { label: "Numeric form", text: "3/5/2024 or 03/05/2024 — In the US this means March 5th. Warning: in the UK the same numbers mean 3 May." },
+      { label: "Saying the date", text: "Say 'March fifth, twenty twenty-four' — the day is always said as an ordinal (fifth, not five) even though it is not written with -th." },
+      { label: "Ordinals in writing", text: "Do NOT write March 5th, 2024 in formal writing — the -th is dropped. Ordinals (5th, 3rd) are acceptable only in informal notes or invitations." },
+      { label: "Day before month", text: "When the day comes first (British style or spoken), use an ordinal: 'the 5th of March' or '5 March 2024'." },
+      { label: "Comma rule", text: "Put a comma after the day and after the year when the date is mid-sentence: 'On March 5, 2024, the law changed.' No comma if only month and year: 'In March 2024 the law changed.'" },
+      { label: "Days of the week", text: "Always capitalize: Monday, Tuesday… When included: Monday, March 5, 2024." },
+      { label: "Abbreviations", text: "Jan. Feb. Mar. Apr. Aug. Sept. Oct. Nov. Dec. — May, June, July are never abbreviated. In headings/forms: Mon. Tue. Wed. Thu. Fri. Sat. Sun." },
+    ],
+    bullets: [
+      "Never mix numeric and written forms in the same document: choose one style and keep it consistent.",
+      "In legal and official documents, write the year in full words: 'two thousand twenty-four' or keep as numerals '2024' — never abbreviate to '24'.",
+      "Plural dates: 'in the 1990s' (no apostrophe) — the apostrophe in '1990's' implies possession, not a decade.",
+      "BC / AD: write 'AD 2024' (AD before the year) and '44 BC' (BC after the year). Modern style uses BCE and CE instead.",
+      "Seasons are NOT capitalized: spring 2024, not Spring 2024.",
+    ],
+  },
 ];
