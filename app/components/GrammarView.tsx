@@ -181,7 +181,6 @@ export default function GrammarView() {
   ).filter(t => !deletedSet.has(t.id))
   .sort((a, b) => showFavorites ? starLevel(b.id) - starLevel(a.id) : 0);
 
-  const deletedTopicItems = allTopics.filter(t => deletedSet.has(t.id));
 
   return (
     <section>
@@ -286,23 +285,6 @@ export default function GrammarView() {
         )}
       </div>
 
-      {/* Deleted sections restore area */}
-      {deletedTopicItems.length > 0 && (
-        <div style={{ marginBottom: "20px", border: "1px solid rgba(224,112,112,0.3)", borderRadius: "4px", padding: "12px 16px" }}>
-          <p style={{ fontFamily: font, fontSize: "12px", color: "#e07070", textTransform: "uppercase", letterSpacing: "0.1em", margin: "0 0 10px 0" }}>Deleted sections</p>
-          <div style={{ display: "grid", gap: "6px" }}>
-            {deletedTopicItems.map(t => (
-              <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontFamily: font, fontSize: "13px", color: "var(--text-muted)", flex: 1 }}>{topicOverrides[t.id]?.title ?? t.title}</span>
-                <button
-                  onClick={() => restoreItem(t.id)}
-                  style={{ fontFamily: font, fontSize: "12px", padding: "3px 12px", background: "transparent", border: "1px solid rgba(144,238,144,0.4)", borderRadius: "3px", color: "#90ee90", cursor: "pointer" }}
-                >Restore</button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Topics */}
       <div style={{ display: "grid", gap: "0" }}>
