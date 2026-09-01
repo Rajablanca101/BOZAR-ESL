@@ -66,6 +66,13 @@ export default function NumbersView() {
     setEditingId(null);
   };
 
+  const resetEdit = () => {
+    if (!editingId) return;
+    const { [editingId]: _, ...rest } = overrides;
+    editItem("__overrides__", rest);
+    setEditingId(null);
+  };
+
   const visibleSections = numberSections.filter(s => !deletedSet.has(s.id));
 
   return (
@@ -99,6 +106,7 @@ export default function NumbersView() {
             </div>
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
               <button onClick={() => setEditingId(null)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={resetEdit} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid rgba(224,112,112,0.5)", borderRadius: "3px", color: "#e07070", cursor: "pointer" }} title="Remove override and restore original data">Reset to default</button>
               <button onClick={saveEdit} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Save</button>
             </div>
           </div>
