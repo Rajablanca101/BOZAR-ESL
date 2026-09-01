@@ -22,6 +22,7 @@ export default function NumbersView() {
   const { favorites, toggleFavorite, deleted: deletedSet, deleteItem, restoreItem, edited: editedRaw, editItem } = useSectionSync("numbers");
   const overrides = (editedRaw["__overrides__"] as Record<string, { title: string; content: string }>) ?? {};
   const itemOverrides = (editedRaw["__item_overrides__"] as Record<string, { label: string; text: string }>) ?? {};
+  const bulletOverrides = (editedRaw["__bullet_overrides__"] as Record<string, string>) ?? {};
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{ id: string; label: string } | null>(null);
@@ -31,6 +32,8 @@ export default function NumbersView() {
   const [editingItemKey, setEditingItemKey] = useState<string | null>(null);
   const [editItemLabel, setEditItemLabel] = useState("");
   const [editItemText, setEditItemText] = useState("");
+  const [editingBulletKey, setEditingBulletKey] = useState<string | null>(null);
+  const [editBulletText, setEditBulletText] = useState("");
 
   const toggle = (id: string) => setOpenId(prev => prev === id ? null : id);
 
@@ -71,6 +74,17 @@ export default function NumbersView() {
     if (!editingItemKey) return;
     editItem("__item_overrides__", { ...itemOverrides, [editingItemKey]: { label: editItemLabel, text: editItemText } });
     setEditingItemKey(null);
+  };
+
+  const openBulletEdit = (key: string, text: string) => {
+    setEditBulletText(bulletOverrides[key] ?? text);
+    setEditingBulletKey(key);
+  };
+
+  const saveBulletEdit = () => {
+    if (!editingBulletKey) return;
+    editItem("__bullet_overrides__", { ...bulletOverrides, [editingBulletKey]: editBulletText });
+    setEditingBulletKey(null);
   };
 
   const visibleSections = numberSections.filter(s => !deletedSet.has(s.id));
@@ -128,6 +142,23 @@ export default function NumbersView() {
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
               <button onClick={() => setEditingItemKey(null)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
               <button onClick={saveItemEdit} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Save</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit bullet modal */}
+      {editingBulletKey && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "560px", width: "90%" }}>
+            <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Edit Bullet</p>
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Text</label>
+              <textarea value={editBulletText} onChange={e => setEditBulletText(e.target.value)} rows={4} style={{ ...inputStyle, resize: "vertical" }} />
+            </div>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
+              <button onClick={() => setEditingBulletKey(null)} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "transparent", border: "1px solid var(--border)", borderRadius: "3px", color: "var(--text-secondary)", cursor: "pointer" }}>Cancel</button>
+              <button onClick={saveBulletEdit} style={{ fontFamily: font, fontSize: "15px", padding: "10px 28px", background: "var(--amber)", border: "none", borderRadius: "3px", color: "#000", cursor: "pointer", fontWeight: 600 }}>Save</button>
             </div>
           </div>
         </div>
@@ -217,9 +248,30 @@ export default function NumbersView() {
                       )}
                       {section.bullets && section.bullets.length > 0 && (
                         <ul style={{ margin: "0", paddingLeft: "20px" }}>
-                          {section.bullets.map((b, i) => (
-                            <li key={i} style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", marginBottom: "5px", lineHeight: 1.6 }}>{b}</li>
-                          ))}
+                          {section.bullets.map((b, i) => {
+                            const bulletKey = `${section.id}-bullet-${i}`;
+                            if (deletedSet.has(bulletKey)) return null;
+                            const text = bulletOverrides[bulletKey] ?? b;
+                            return (
+                              <li key={i} style={{ fontFamily: font, fontSize: "14px", color: "var(--text-secondary)", marginBottom: "5px", lineHeight: 1.6, display: "flex", alignItems: "baseline", gap: "6px" }}>
+                                <span style={{ flex: 1 }}>{text}</span>
+                                <button
+                                  onClick={() => openBulletEdit(bulletKey, b)}
+                                  style={{ background: "none", border: "none", color: "#7ec8e3", cursor: "pointer", fontSize: "13px", padding: "2px 4px", lineHeight: 1, opacity: 0.6, transition: "opacity 0.2s, transform 0.15s", flexShrink: 0 }}
+                                  onMouseEnter={e => { e.currentTarget.style.opacity = "1"; (e.currentTarget as HTMLElement).style.transform = "scale(1.2)"; }}
+                                  onMouseLeave={e => { e.currentTarget.style.opacity = "0.6"; (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+                                  title="Edit bullet"
+                                >✎</button>
+                                <button
+                                  onClick={() => deleteItem(bulletKey)}
+                                  style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "14px", padding: "2px 4px", lineHeight: 1, transition: "color 0.2s", flexShrink: 0 }}
+                                  onMouseEnter={e => { e.currentTarget.style.color = "#e07070"; }}
+                                  onMouseLeave={e => { e.currentTarget.style.color = "var(--text-muted)"; }}
+                                  title="Delete bullet"
+                                >✕</button>
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
                     </>
