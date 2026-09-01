@@ -47,7 +47,7 @@ export default function WordCard({ word, starLevel, onStarClick, onDelete, onEdi
     <>
       {confirming && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "380px", width: "90%", textAlign: "center" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "500px", width: "90%", textAlign: "center" }}>
             <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "8px" }}>Delete word?</p>
             <p style={{ fontFamily: font, fontSize: "16px", fontWeight: 600, color: "var(--amber)", marginBottom: "28px" }}>"{word.word}"</p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
@@ -60,7 +60,7 @@ export default function WordCard({ word, starLevel, onStarClick, onDelete, onEdi
 
       {editing && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "480px", width: "90%" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "800px", width: "90%" }}>
             <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Edit Word</p>
             {([["Word", editWord, setEditWord], ["Definition", editDef, setEditDef], ["Example", editEx, setEditEx]] as [string, string, (v: string) => void][]).map(([label, value, setter]) => (
               <div key={label} style={{ marginBottom: "16px" }}>

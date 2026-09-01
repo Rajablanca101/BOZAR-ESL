@@ -73,7 +73,7 @@ export default function NumbersView() {
       {/* Confirm delete modal */}
       {confirmDelete && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "400px", width: "90%" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "500px", width: "90%" }}>
             <p style={{ fontFamily: font, fontSize: "16px", color: "var(--cream)", marginBottom: "10px" }}>Delete "{confirmDelete.label}"?</p>
             <p style={{ fontFamily: font, fontSize: "14px", color: "var(--text-muted)", marginBottom: "24px" }}>This can be restored from the deleted items list.</p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
@@ -87,7 +87,7 @@ export default function NumbersView() {
       {/* Edit section modal */}
       {editingId && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "560px", width: "90%" }}>
+          <div style={{ background: "var(--navy-light)", border: "1px solid var(--border)", borderRadius: "4px", padding: "32px 40px", maxWidth: "800px", width: "90%" }}>
             <p style={{ fontFamily: font, fontSize: "14px", color: "var(--cream)", marginBottom: "20px" }}>Edit Section</p>
             <div style={{ marginBottom: "16px" }}>
               <label style={{ fontFamily: font, fontSize: "12px", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: "6px" }}>Title</label>
