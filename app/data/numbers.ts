@@ -94,6 +94,8 @@ export const numberSections: NumberSection[] = [
       "Abbreviations: K = thousand (5K = 5,000), M = million (2M = 2,000,000), B = billion (1.5B = 1,500,000,000)",
       "In formal writing, avoid abbreviations — write 'five million dollars', not '5M dollars'",
       "Use a hyphen when a large number modifies a noun: a two-million-dollar contract",
+      "Plurals — hundred/thousand/million/billion do NOT take -s when followed by another number: two hundred people, five thousand cars, three million dollars. They DO take -s when used alone without a number: hundreds of people, thousands of cars, millions of dollars.",
+      "Dollar vs dollars — use 'dollar' (singular) when the amount is exactly 1: one dollar, $1. Use 'dollars' (plural) for all other amounts: two dollars, fifty dollars, $1.50 (one dollar and fifty cents). In adjective phrases before a noun, always use the singular with a hyphen: a five-dollar bill, a ten-dollar fee, a two-hundred-dollar deposit.",
     ],
   },
   {
